@@ -11,6 +11,7 @@ import { ModelLabelPipe } from '../../pipes/model-label.pipe';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { markDirty } from '../../utils/change-detection';
 import { IconComponent } from '../shared/icon/icon.component';
+import { definitionStatusBadge } from '../../utils/workflow/workflow-status';
 
 /**
  * Workflow definition list.
@@ -232,11 +233,5 @@ export class WorkflowListComponent implements OnInit {
   }
 
   /** Color class of the status badge. */
-  statusClass(status: string): string {
-    switch (status) {
-      case 'Published': return 'badge-success';
-      case 'Draft':     return 'badge-warn';
-      default:          return 'badge-meta';
-    }
-  }
+  readonly statusClass = definitionStatusBadge;
 }

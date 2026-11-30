@@ -18,6 +18,7 @@ import { nodeKindInfo, nodeKindOf, nodeTone } from '../../../utils/workflow/work
 import { formatDateTime } from '../../../utils/locale-format';
 import { placeTooltip } from './tooltip-position';
 import { IconComponent } from '../icon/icon.component';
+import { instanceStatusBadge, parseServerTime } from '../../../utils/workflow/workflow-status';
 
 /** A line in the tooltip — a decision, a pending step, or an automatic step's result. */
 interface TipLine {
@@ -209,15 +210,7 @@ export class WorkflowViewDialogComponent {
       : this.languageService.t('workflow.view.startedAt', { date });
   }
 
-  statusClass(status: string): string {
-    switch (status) {
-      case 'Completed': return 'badge-success';
-      case 'Rejected':
-      case 'Failed':    return 'badge-danger';
-      case 'Running':   return 'badge-warn';
-      default:          return 'badge-meta';
-    }
-  }
+  readonly statusClass = instanceStatusBadge;
 
   /** Card subline: for a passed human step the last decision and by whom; for a pending one, who. */
   private cardMeta(graph: WorkflowGraph | null, history: Record<string, StepHistory>): Record<string, CanvasNodeMeta> {
@@ -360,12 +353,7 @@ export class WorkflowViewDialogComponent {
     return this.languageService.t(key);
   }
 
-  /**
-   * Server times are written in UTC but come back without a time zone marker (SQL
-   * datetime2) — an unmarked value is treated as UTC, otherwise the times would shift.
-   */
   private when(value: string): string {
-    const hasZone = /[zZ]$|[+-]\d{2}:?\d{2}$/.test(value);
-    return formatDateTime(new Date(hasZone ? value : value + 'Z'), this.languageService.lang());
+    return formatDateTime(parseServerTime(value), this.languageService.lang());
   }
 }

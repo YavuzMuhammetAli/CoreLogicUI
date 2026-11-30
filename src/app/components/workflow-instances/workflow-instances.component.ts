@@ -9,6 +9,7 @@ import { WorkflowInstance, WorkflowInstanceStatus } from '../../models/workflow.
 import { formatDate } from '../../utils/locale-format';
 import { IconComponent } from '../shared/icon/icon.component';
 import { PagerComponent } from '../shared/pager/pager.component';
+import { instanceStatusBadge } from '../../utils/workflow/workflow-status';
 
 /** Workflow filter option: code + name (versions share the same code). */
 interface CodeOption {
@@ -138,13 +139,5 @@ export class WorkflowInstancesComponent implements OnInit {
     return value ? formatDate(new Date(value), this.languageService.lang()) : '—';
   }
 
-  statusClass(status: string): string {
-    switch (status) {
-      case 'Completed': return 'badge-success';
-      case 'Rejected':
-      case 'Failed':    return 'badge-danger';
-      case 'Running':   return 'badge-warn';
-      default:          return 'badge-meta';
-    }
-  }
+  readonly statusClass = instanceStatusBadge;
 }

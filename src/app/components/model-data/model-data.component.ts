@@ -9,7 +9,7 @@ import { PublishModelService } from '../../services/publish-model.service';
 import { PermissionService } from '../../services/permission.service';
 import { PublishedTableService, ModelVersion, ModelSchemaDiff, compileDiagnosticsOf } from '../../services/published-table.service';
 import { NotificationService } from '../../services/notification.service';
-import { ModelColumnSettingService, ModelColumnSettingDto } from '../../services/model-column-setting.service';
+import { ModelColumnSettingService } from '../../services/model-column-setting.service';
 import { ColumnVisibilityComponent, ColumnVisibilityItem } from '../shared/column-visibility/column-visibility.component';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { LanguageService } from '../../services/language.service';
@@ -269,27 +269,17 @@ export class ModelDataComponent implements OnInit {
   /** Loads the list-view column setting saved by the admin */
   private loadColumnVisibility(): void {
     const typeName = this.typeName;
-    this.modelColumnSetting.get(typeName, 'list').pipe(markDirty(this.cdr)).subscribe({
-      next: res => {
-        if (typeName !== this.typeName) return; // another model may have been opened in the meantime
-        this.visibleColumnNames = (res.success && res.data?.visibleColumns?.length)
-          ? res.data.visibleColumns
-          : null;
-      },
-      error: () => { /* if the setting cannot be loaded all columns stay visible */ }
+    this.modelColumnSetting.visibleColumns(typeName, 'list').pipe(markDirty(this.cdr)).subscribe(columns => {
+      if (typeName === this.typeName) this.visibleColumnNames = columns;   // another model may have opened meanwhile
     });
   }
 
   /** Saves the admin's column visibility setting */
   onSaveColumnVisibility(names: string[]): void {
     this.savingColumnVisibility = true;
-    const dto: ModelColumnSettingDto = { typeName: this.typeName, viewType: 'list', visibleColumns: names };
-    this.modelColumnSetting.set(dto).pipe(markDirty(this.cdr)).subscribe({
-      next: res => {
-        this.savingColumnVisibility = false;
-        if (res.success) this.visibleColumnNames = names;
-      },
-      error: () => { this.savingColumnVisibility = false; }
+    this.modelColumnSetting.saveVisibleColumns(this.typeName, 'list', names).pipe(markDirty(this.cdr)).subscribe(ok => {
+      this.savingColumnVisibility = false;
+      if (ok) this.visibleColumnNames = names;
     });
   }
 

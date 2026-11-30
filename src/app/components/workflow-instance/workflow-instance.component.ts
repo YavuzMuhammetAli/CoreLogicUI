@@ -18,6 +18,7 @@ import { nodeKindInfo, nodeKindOf, nodeTone } from '../../utils/workflow/workflo
 import { markDirty } from '../../utils/change-detection';
 import { formatDate, formatDateTime } from '../../utils/locale-format';
 import { IconComponent } from '../shared/icon/icon.component';
+import { instanceStatusBadge, parseServerTime } from '../../utils/workflow/workflow-status';
 
 /**
  * Process detail — path on the diagram, timeline, tasks and chain verification.
@@ -351,7 +352,7 @@ export class WorkflowInstanceComponent implements OnInit {
     if (!scheduled?.dataJson) return null;
     try {
       const fireAt = (JSON.parse(scheduled.dataJson) as { fireAt?: string }).fireAt;
-      return fireAt ? formatDateTime(new Date(fireAt.endsWith('Z') ? fireAt : fireAt + 'Z'), this.languageService.lang()) : null;
+      return fireAt ? formatDateTime(parseServerTime(fireAt), this.languageService.lang()) : null;
     } catch {
       return null;
     }
@@ -381,15 +382,7 @@ export class WorkflowInstanceComponent implements OnInit {
     return value ? formatDate(new Date(value), this.languageService.lang()) : '—';
   }
 
-  statusClass(status: string): string {
-    switch (status) {
-      case 'Completed': return 'badge-success';
-      case 'Rejected':
-      case 'Failed':    return 'badge-danger';
-      case 'Running':   return 'badge-warn';
-      default:          return 'badge-meta';
-    }
-  }
+  readonly statusClass = instanceStatusBadge;
 
   taskStatusClass(status: string): string {
     switch (status) {

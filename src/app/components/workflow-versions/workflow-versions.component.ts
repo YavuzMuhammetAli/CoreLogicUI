@@ -12,6 +12,7 @@ import { TranslatePipe } from '../../pipes/translate.pipe';
 import { markDirty } from '../../utils/change-detection';
 import { formatDate } from '../../utils/locale-format';
 import { IconComponent } from '../shared/icon/icon.component';
+import { definitionStatusBadge } from '../../utils/workflow/workflow-status';
 
 /**
  * Version history of a workflow code.
@@ -149,11 +150,5 @@ export class WorkflowVersionsComponent implements OnInit {
     return formatDate(new Date(value), this.languageService.lang());
   }
 
-  statusClass(status: string): string {
-    switch (status) {
-      case 'Published': return 'badge-success';
-      case 'Draft':     return 'badge-warn';
-      default:          return 'badge-meta';
-    }
-  }
+  readonly statusClass = definitionStatusBadge;
 }

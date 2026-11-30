@@ -12,7 +12,7 @@ import {
   PublishedModelService, PublishedModel, PublishedColumn, TreeSaveResult
 } from '../../services/published-model.service';
 import { PermissionService } from '../../services/permission.service';
-import { ModelColumnSettingService, ModelColumnSettingDto } from '../../services/model-column-setting.service';
+import { ModelColumnSettingService } from '../../services/model-column-setting.service';
 import { ColumnVisibilityComponent, ColumnVisibilityItem } from '../shared/column-visibility/column-visibility.component';
 import { LanguageService } from '../../services/language.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
@@ -555,27 +555,17 @@ export class ModelDetailComponent implements OnInit, OnDestroy, HasUnsavedChange
   /** Loads the admin's saved detail-view column setting */
   private loadColumnVisibility(): void {
     const typeName = this.typeName;
-    this.modelColumnSetting.get(typeName, 'detail').pipe(markDirty(this.cdr)).subscribe({
-      next: res => {
-        if (typeName !== this.typeName) return; // another model may have been opened meanwhile
-        this.visibleParentColumnNames = (res.success && res.data?.visibleColumns?.length)
-          ? res.data.visibleColumns
-          : null;
-      },
-      error: () => { /* if the setting cannot be loaded all columns stay visible */ }
+    this.modelColumnSetting.visibleColumns(typeName, 'detail').pipe(markDirty(this.cdr)).subscribe(columns => {
+      if (typeName === this.typeName) this.visibleParentColumnNames = columns;   // another model may have opened meanwhile
     });
   }
 
   /** Saves the admin column visibility setting */
   onSaveColumnVisibility(names: string[]): void {
     this.savingColumnVisibility = true;
-    const dto: ModelColumnSettingDto = { typeName: this.typeName, viewType: 'detail', visibleColumns: names };
-    this.modelColumnSetting.set(dto).pipe(markDirty(this.cdr)).subscribe({
-      next: res => {
-        this.savingColumnVisibility = false;
-        if (res.success) this.visibleParentColumnNames = names;
-      },
-      error: () => { this.savingColumnVisibility = false; }
+    this.modelColumnSetting.saveVisibleColumns(this.typeName, 'detail', names).pipe(markDirty(this.cdr)).subscribe(ok => {
+      this.savingColumnVisibility = false;
+      if (ok) this.visibleParentColumnNames = names;
     });
   }
 
@@ -1035,13 +1025,8 @@ export class ModelDetailComponent implements OnInit, OnDestroy, HasUnsavedChange
    * (its own list page + this tab of the parent record) it looks the same.
    */
   private loadTabColumnVisibility(state: TabState): void {
-    this.modelColumnSetting.get(state.typeName, 'list').pipe(markDirty(this.cdr)).subscribe({
-      next: res => {
-        state.visibleColumnNames = (res.success && res.data?.visibleColumns?.length)
-          ? res.data.visibleColumns
-          : null;
-      },
-      error: () => { /* if the setting cannot be loaded all columns stay visible */ }
+    this.modelColumnSetting.visibleColumns(state.typeName, 'list').pipe(markDirty(this.cdr)).subscribe(columns => {
+      state.visibleColumnNames = columns;
     });
     // The list layout from the screen design replaces the "Kolonlar" (Columns) setting (null if unreadable).
     this.metadata.listLayout$(state.typeName).pipe(markDirty(this.cdr)).subscribe(layout => {
@@ -1052,13 +1037,9 @@ export class ModelDetailComponent implements OnInit, OnDestroy, HasUnsavedChange
   /** Saves the admin column visibility setting for the sub-model table (updates the 'list' setting) */
   onSaveTabColumnVisibility(state: TabState, names: string[]): void {
     state.savingColumnVisibility = true;
-    const dto: ModelColumnSettingDto = { typeName: state.typeName, viewType: 'list', visibleColumns: names };
-    this.modelColumnSetting.set(dto).pipe(markDirty(this.cdr)).subscribe({
-      next: res => {
-        state.savingColumnVisibility = false;
-        if (res.success) state.visibleColumnNames = names;
-      },
-      error: () => { state.savingColumnVisibility = false; }
+    this.modelColumnSetting.saveVisibleColumns(state.typeName, 'list', names).pipe(markDirty(this.cdr)).subscribe(ok => {
+      state.savingColumnVisibility = false;
+      if (ok) state.visibleColumnNames = names;
     });
   }
 
