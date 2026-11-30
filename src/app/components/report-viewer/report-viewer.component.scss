@@ -78,3 +78,23 @@
     min-height: 32px;
   }
 }
+
+// Phones: tighter spacing between panels and tiles; the pager's count gets its own line above the controls.
+@media (max-width: 640px) {
+  .panel + .panel,
+  .kpi-strip + .panel {
+    margin-top: var(--space-4);
+  }
+
+  .kpi-strip {
+    gap: var(--space-3);
+  }
+
+  .table-pager {
+    padding: var(--space-3);
+  }
+
+  .pager-info {
+    flex-basis: 100%;
+  }
+}

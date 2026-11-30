@@ -165,3 +165,24 @@ tr.row-selected td {
   gap: var(--space-1);
   overflow-wrap: anywhere;
 }
+
+// Phones: the toolbar and filter panel use the full width; range filters stack (two inputs side by side
+// did not fit next to each other at 375 px).
+@media (max-width: 640px) {
+  .list-toolbar {
+    padding: var(--space-3);
+  }
+
+  .list-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .filter-panel {
+    padding: 0 var(--space-3) var(--space-3);
+  }
+
+  .filter-range {
+    grid-template-columns: 1fr;
+  }
+}
