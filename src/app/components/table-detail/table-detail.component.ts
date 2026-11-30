@@ -32,7 +32,7 @@ import {
   kbToMb, maxFileKbFor, maxFileMbFor, parseFileGroups
 } from '../../utils/file-size';
 import {
-  MetadataColumn, NUMERIC_COLUMN_TYPES, autoValueKey, isTextColumn, metadataKey, normalizeColumnRules, requiredChangeAllowed,
+  MetadataColumn, NUMERIC_COLUMN_TYPES, PRIMITIVE_COLUMN_TYPES, REFERENCE_COLUMN_TYPES, autoValueKey, isTextColumn, metadataKey, normalizeColumnRules, requiredChangeAllowed,
   schemaMetadataKey, toMemberMetadataUpdate
 } from '../../utils/column-rules';
 import {
@@ -274,30 +274,8 @@ export class TableDetailComponent implements OnDestroy, HasUnsavedChanges {
   editingColumnIndex: number | null = null;
   columnDraft: FormGroup;
 
-  /** Dropdown options — value is the key sent to the backend, label the name shown to the user. */
-  primitiveTypes: { value: string; label: string }[] = [
-    { value: 'string',   label: 'String' },
-    { value: 'text',     label: 'Text' },
-    { value: 'int',      label: 'Int' },
-    { value: 'long',     label: 'Long' },
-    { value: 'short',    label: 'Short' },
-    { value: 'byte',     label: 'Byte' },
-    { value: 'decimal',  label: 'Decimal' },
-    { value: 'double',   label: 'Double' },
-    { value: 'float',    label: 'Float' },
-    { value: 'boolean',  label: 'Bool' },
-    { value: 'datetime', label: 'DateTime' },
-    { value: 'timeonly', label: 'TimeOnly' },
-    { value: 'dateonly', label: 'DateOnly' },
-    { value: 'guid',     label: 'Guid' }
-  ];
-
-  referenceTypes: { value: string; label: string }[] = [
-    { value: 'lookup', label: 'Lookup' },
-    { value: 'enum',   label: 'Enum' },
-    { value: 'image',  label: 'Image' },
-    { value: 'file',   label: 'File' }
-  ];
+  readonly primitiveTypes = PRIMITIVE_COLUMN_TYPES;
+  readonly referenceTypes = REFERENCE_COLUMN_TYPES;
 
 
   // ─── Data type / rule guide ─────────────────────────────────────────────────

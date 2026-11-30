@@ -4,6 +4,31 @@ import { parseExpression, usesSequence } from './auto-value/expression';
 /** Numeric types (with Min/Max rules). */
 export const NUMERIC_COLUMN_TYPES = new Set(['int', 'long', 'short', 'byte', 'decimal', 'double', 'float']);
 
+/** Data type picker options — value is the key sent to the backend, label the name shown to the user. */
+export const PRIMITIVE_COLUMN_TYPES: readonly { value: string; label: string }[] = [
+  { value: 'string',   label: 'String' },
+  { value: 'text',     label: 'Text' },
+  { value: 'int',      label: 'Int' },
+  { value: 'long',     label: 'Long' },
+  { value: 'short',    label: 'Short' },
+  { value: 'byte',     label: 'Byte' },
+  { value: 'decimal',  label: 'Decimal' },
+  { value: 'double',   label: 'Double' },
+  { value: 'float',    label: 'Float' },
+  { value: 'boolean',  label: 'Bool' },
+  { value: 'datetime', label: 'DateTime' },
+  { value: 'timeonly', label: 'TimeOnly' },
+  { value: 'dateonly', label: 'DateOnly' },
+  { value: 'guid',     label: 'Guid' }
+];
+
+export const REFERENCE_COLUMN_TYPES: readonly { value: string; label: string }[] = [
+  { value: 'lookup', label: 'Lookup' },
+  { value: 'enum',   label: 'Enum' },
+  { value: 'image',  label: 'Image' },
+  { value: 'file',   label: 'File' }
+];
+
 /** Types with length and regex rules: `string` (250 characters) and multi-line `text`. */
 export function isTextColumn(dataType: string | null | undefined): boolean {
   return dataType === 'string' || dataType === 'text';

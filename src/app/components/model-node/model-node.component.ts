@@ -26,7 +26,7 @@ import {
   identifierErrorMessage, identifierValidator, sanitizeIdentifierInputEvent
 } from '../../utils/identifier';
 import { MIN_FILE_LIMIT_MB, fileLimitMbValidator, isFileType, maxFileMbFor } from '../../utils/file-size';
-import { NUMERIC_COLUMN_TYPES, isTextColumn } from '../../utils/column-rules';
+import { NUMERIC_COLUMN_TYPES, PRIMITIVE_COLUMN_TYPES, REFERENCE_COLUMN_TYPES, isTextColumn } from '../../utils/column-rules';
 import { IconComponent } from '../shared/icon/icon.component';
 
 /** Maximum model tree depth (root = 1). */
@@ -96,30 +96,8 @@ export class ModelNodeComponent implements OnChanges, OnDestroy {
   readonly maxFileMbFor = maxFileMbFor;
   readonly MIN_FILE_LIMIT_MB = MIN_FILE_LIMIT_MB;
 
-  /** Dropdown options — value is the key sent to the backend, label is the name shown to the user. */
-  primitiveTypes: { value: string; label: string }[] = [
-    { value: 'string',   label: 'String' },
-    { value: 'text',     label: 'Text' },
-    { value: 'int',      label: 'Int' },
-    { value: 'long',     label: 'Long' },
-    { value: 'short',    label: 'Short' },
-    { value: 'byte',     label: 'Byte' },
-    { value: 'decimal',  label: 'Decimal' },
-    { value: 'double',   label: 'Double' },
-    { value: 'float',    label: 'Float' },
-    { value: 'boolean',  label: 'Bool' },
-    { value: 'datetime', label: 'DateTime' },
-    { value: 'timeonly', label: 'TimeOnly' },
-    { value: 'dateonly', label: 'DateOnly' },
-    { value: 'guid',     label: 'Guid' }
-  ];
-
-  referenceTypes: { value: string; label: string }[] = [
-    { value: 'lookup', label: 'Lookup' },
-    { value: 'enum',   label: 'Enum' },
-    { value: 'image',  label: 'Image' },
-    { value: 'file',   label: 'File' }
-  ];
+  readonly primitiveTypes = PRIMITIVE_COLUMN_TYPES;
+  readonly referenceTypes = REFERENCE_COLUMN_TYPES;
 
 
   /** lookupTargetTable → column names of the target table (for choosing the display column, lazy-loaded). */
