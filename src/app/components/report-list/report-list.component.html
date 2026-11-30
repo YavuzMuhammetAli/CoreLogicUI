@@ -49,7 +49,10 @@
                 <td>
                   <div class="td-actions">
                     <a class="btn btn-ghost btn-sm" [routerLink]="['/reports', report.id]"><app-icon name="visibility" size="14" />{{ 'report.list.view' | t }}</a>
-                    <a class="btn btn-secondary btn-sm" [routerLink]="['/reports', report.id, 'edit']"><app-icon name="edit" size="14" />{{ 'report.list.edit' | t }}</a>
+                    @if (report.canModify) {
+                      <a class="btn btn-secondary btn-sm" [routerLink]="['/reports', report.id, 'edit']"><app-icon name="edit" size="14" />{{ 'report.list.edit' | t }}</a>
+                      <button class="btn btn-ghost btn-sm" type="button" (click)="askDelete(report)"><app-icon name="delete" size="14" />{{ 'common.delete' | t }}</button>
+                    }
                   </div>
                 </td>
               </tr>
@@ -69,3 +72,11 @@
     </div>
   }
 }
+
+<app-confirm-dialog
+  [open]="pendingDelete() !== null"
+  [title]="'report.list.deleteTitle' | t"
+  [message]="'report.list.deleteMessage' | t:{ name: pendingDelete()?.name ?? '' }"
+  [busy]="deleting()"
+  (confirmed)="confirmDelete()"
+  (cancelled)="pendingDelete.set(null)" />

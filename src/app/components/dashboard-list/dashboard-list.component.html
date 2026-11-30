@@ -47,6 +47,10 @@
                 <td>
                   <div class="td-actions">
                     <a class="btn btn-ghost btn-sm" [routerLink]="['/dashboard', dashboard.id]"><app-icon name="visibility" size="14" />{{ 'dashboard.list.view' | t }}</a>
+                    @if (dashboard.canModify) {
+                      <a class="btn btn-secondary btn-sm" [routerLink]="['/dashboard', dashboard.id, 'edit']"><app-icon name="edit" size="14" />{{ 'common.edit' | t }}</a>
+                      <button class="btn btn-ghost btn-sm" type="button" (click)="askDelete(dashboard)"><app-icon name="delete" size="14" />{{ 'common.delete' | t }}</button>
+                    }
                   </div>
                 </td>
               </tr>
@@ -66,3 +70,11 @@
     </div>
   }
 }
+
+<app-confirm-dialog
+  [open]="pendingDelete() !== null"
+  [title]="'dashboard.list.deleteTitle' | t"
+  [message]="'dashboard.list.deleteMessage' | t:{ name: pendingDelete()?.name ?? '' }"
+  [busy]="deleting()"
+  (confirmed)="confirmDelete()"
+  (cancelled)="pendingDelete.set(null)" />

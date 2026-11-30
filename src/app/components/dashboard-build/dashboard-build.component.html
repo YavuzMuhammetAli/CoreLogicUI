@@ -1,5 +1,5 @@
 <div class="page-header">
-  <span class="eyebrow">{{ 'dashboard.build.title' | t }}</span>
+  <span class="eyebrow">{{ (editId !== null ? 'dashboard.build.editTitle' : 'dashboard.build.title') | t }}</span>
   <a routerLink="/reports" class="btn btn-secondary">{{ 'common.cancel' | t }}</a>
 </div>
 

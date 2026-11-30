@@ -54,6 +54,8 @@ export interface ReportDefinition {
   aggregates: ReportAggregate[];
   sortBy: ReportSort[];
   chartType: ChartType;
+  /** Output only (list): may the current user edit/delete it (creator or admin). */
+  canModify?: boolean;
 }
 
 export interface ReportColumnInfo {

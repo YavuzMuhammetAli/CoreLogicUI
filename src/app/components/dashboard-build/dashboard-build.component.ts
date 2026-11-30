@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, ElementRef, inject, OnInit, PLATFORM_ID, signal, ViewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import { ReportService } from '../../services/report.service';
 import { DashboardService } from '../../services/dashboard.service';
 import { PermissionService } from '../../services/permission.service';
@@ -46,6 +47,13 @@ export class DashboardBuildComponent implements OnInit {
   private readonly reportService = inject(ReportService);
   private readonly dashboardService = inject(DashboardService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  /** Set on /dashboard/:id/edit: the builder loads and updates this dashboard instead of creating one. */
+  readonly editId: number | null = (() => {
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    return Number.isInteger(id) && id > 0 ? id : null;
+  })();
   private readonly languageService = inject(LanguageService);
   readonly permissionService = inject(PermissionService);
 
@@ -85,9 +93,34 @@ export class DashboardBuildComponent implements OnInit {
         this.loading = false;
         if (res.success) {
           this.reports = res.data ?? [];
+          if (this.editId !== null) this.loadDefinition(this.editId);
         } else {
           this.loadError = res.message ?? this.languageService.t('dashboard.build.loadReportsError');
         }
+      },
+      error: (err: { error?: { message?: string } }) => {
+        this.loading = false;
+        this.loadError = err?.error?.message ?? this.languageService.t('dashboard.build.serverError');
+      }
+    });
+  }
+
+  /** Edit mode: fills the form and the canvas from the stored definition. */
+  private loadDefinition(id: number): void {
+    this.loading = true;
+    this.dashboardService.definition(id).pipe(markDirty(this.cdr)).subscribe({
+      next: res => {
+        this.loading = false;
+        if (!res.success || !res.data) {
+          this.loadError = res.message ?? this.languageService.t('dashboard.build.loadError');
+          return;
+        }
+        this.form.patchValue({ name: res.data.name, showInNav: !!res.data.showInNav });
+        this.widgets.set(res.data.widgets.map(w => ({
+          ...w,
+          reportName: this.reports.find(r => r.id === w.reportDefinitionId)?.name ?? `#${w.reportDefinitionId}`
+        })));
+        this.form.markAsPristine();
       },
       error: (err: { error?: { message?: string } }) => {
         this.loading = false;
@@ -232,12 +265,18 @@ export class DashboardBuildComponent implements OnInit {
     const widgets: DashboardWidget[] = this.widgets().map(({ reportName, ...widget }) => widget);
 
     this.saving = true;
-    this.dashboardService.define({
+    const body = {
       name: this.form.value.name,
       widgets,
-      // The backend applies this flag only for admins; if it comes from a regular user it is silently ignored.
+      // The backend applies this flag only for admins; if it comes from a regular user it is ignored.
       showInNav: this.permissionService.isAdmin() ? this.form.value.showInNav : false
-    }).pipe(markDirty(this.cdr)).subscribe({
+    };
+    const editId = this.editId;
+    const save$ = editId !== null
+      ? this.dashboardService.update({ ...body, id: editId }).pipe(map(res => ({ ...res, data: editId })))
+      : this.dashboardService.define(body);
+
+    save$.pipe(markDirty(this.cdr)).subscribe({
       next: res => {
         this.saving = false;
         if (res.success) {

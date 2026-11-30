@@ -22,6 +22,12 @@ export const DASHBOARD_I18N: Translations = {
 
   // dashboard-build.component.html
   'dashboard.build.title': { tr: 'Yeni Dashboard', en: 'New Dashboard' },
+  'dashboard.build.editTitle': { tr: 'Dashboard Düzenle', en: 'Edit Dashboard' },
+  'dashboard.build.loadError': { tr: 'Dashboard yüklenemedi.', en: 'The dashboard could not be loaded.' },
+  'dashboard.list.deleteTitle': { tr: 'Dashboard silinsin mi?', en: 'Delete the dashboard?' },
+  'dashboard.list.deleteMessage': { tr: '"{name}" silinecek. Yönetici "Silinmiş dashboardlar" ekranından geri yükleyebilir.', en: '"{name}" will be deleted. An admin can restore it from "Deleted dashboards".' },
+  'dashboard.list.deleted': { tr: '"{name}" silindi.', en: '"{name}" was deleted.' },
+  'dashboard.list.deleteFailed': { tr: 'Dashboard silinemedi.', en: 'The dashboard could not be deleted.' },
   'dashboard.build.emptyReportsTitle': { tr: 'Henüz rapor yok', en: 'No reports yet' },
   'dashboard.build.emptyReportsText': { tr: 'Dashboard oluşturmak için önce en az bir rapor tanımlamalısınız.', en: 'You must define at least one report before creating a dashboard.' },
   'dashboard.build.createReport': { tr: 'Rapor Oluştur', en: 'Create Report' },

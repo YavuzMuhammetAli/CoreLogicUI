@@ -19,6 +19,17 @@ export class DashboardService {
   }
 
   /** Fetches the dashboard and the executed data of each widget. */
+  /** Updates an existing dashboard (creator or admin; the navigation flag is applied only for admins). */
+  update(dashboard: Partial<DashboardDefinition> & { id: number }): Observable<ResponseModel> {
+    return this.http.post<ResponseModel>(`${this.baseUrl}/update`, dashboard);
+  }
+
+  /** The stored definition (name, widgets, layout) for the builder's edit mode. */
+  definition(id: number): Observable<DataResponseModel<DashboardDefinition>> {
+    const params = new HttpParams().set('id', id);
+    return this.http.get<DataResponseModel<DashboardDefinition>>(`${this.baseUrl}/definition`, { params });
+  }
+
   get(id: number): Observable<DataResponseModel<DashboardRunResult>> {
     const params = new HttpParams().set('id', id);
     return this.http.get<DataResponseModel<DashboardRunResult>>(`${this.baseUrl}/get`, { params });

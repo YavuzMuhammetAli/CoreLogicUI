@@ -17,6 +17,8 @@ export interface DashboardDefinition {
   widgets: DashboardWidget[];
   /** Has the admin marked it "show in navigation"? Only an admin can set it (enforced by the backend). */
   showInNav?: boolean;
+  /** Output only: may the current user edit/delete it (creator or admin). */
+  canModify?: boolean;
 }
 
 /** Matches DashboardWidgetResultDto — an unauthorized/deleted report is not in the widget list. */

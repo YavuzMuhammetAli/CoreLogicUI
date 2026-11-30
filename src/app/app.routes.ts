@@ -314,6 +314,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./components/dashboard-build/dashboard-build.component').then(m => m.DashboardBuildComponent)
       },
+      {
+        path: 'dashboard/:id/edit',
+        loadComponent: () =>
+          import('./components/dashboard-build/dashboard-build.component').then(m => m.DashboardBuildComponent)
+      },
       // The fixed "deleted" segment must come before the ":id" param — otherwise the "deleted" string is captured as an ID
       {
         path: 'dashboard/deleted',
