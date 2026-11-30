@@ -1,4 +1,7 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, ElementRef, inject, OnInit, PLATFORM_ID, signal, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, ElementRef, inject, OnInit, PLATFORM_ID, signal, ViewChild, HostListener } from '@angular/core';
+import { LeaveConfirmation } from '../../utils/leave-confirmation';
+import { HasUnsavedChanges } from '../../guards/unsaved-changes.guard';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { isPlatformBrowser } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -33,12 +36,28 @@ const ROW_PITCH_PX = 56;
  */
 @Component({
     selector: 'app-dashboard-build',
-    imports: [ReactiveFormsModule, RouterLink, TranslatePipe, ModelLabelPipe, IconComponent],
+    imports: [ConfirmDialogComponent, ReactiveFormsModule, RouterLink, TranslatePipe, ModelLabelPipe, IconComponent],
     templateUrl: './dashboard-build.component.html',
     styleUrls: ['./dashboard-build.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class DashboardBuildComponent implements OnInit {
+export class DashboardBuildComponent implements OnInit, HasUnsavedChanges {
+  /** "Leave without saving?" for unsavedChangesGuard and the browser's own unload prompt. */
+  readonly leave = new LeaveConfirmation();
+
+  private get hasUnsavedChanges(): boolean {
+    return this.form.dirty || JSON.stringify(this.widgets()) !== this.savedWidgets;
+  }
+
+  canLeave(): boolean | Promise<boolean> {
+    return this.leave.ask(this.hasUnsavedChanges);
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges) event.preventDefault();
+  }
+
   /** OnPush: to mark the view dirty when async data arrives (see markDirty). */
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -64,6 +83,9 @@ export class DashboardBuildComponent implements OnInit {
 
   reports: ReportDefinition[] = [];
   readonly widgets = signal<EditableWidget[]>([]);
+
+  /** The widgets as last loaded/saved (JSON) — a different canvas is an unsaved change. */
+  private savedWidgets = '[]';
 
   /**
    * Display order on phones (row first, then column) — the dashboard screen stacks widgets
@@ -121,6 +143,7 @@ export class DashboardBuildComponent implements OnInit {
           reportName: this.reports.find(r => r.id === w.reportDefinitionId)?.name ?? `#${w.reportDefinitionId}`
         })));
         this.form.markAsPristine();
+        this.savedWidgets = JSON.stringify(this.widgets());
       },
       error: (err: { error?: { message?: string } }) => {
         this.loading = false;
@@ -280,6 +303,7 @@ export class DashboardBuildComponent implements OnInit {
       next: res => {
         this.saving = false;
         if (res.success) {
+          this.leave.skipNext();
           this.router.navigate(['/dashboard', res.data]);
         } else {
           this.submitError = res.message ?? this.languageService.t('dashboard.build.saveError');

@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, signal, HostListener } from '@angular/core';
+import { LeaveConfirmation } from '../../utils/leave-confirmation';
+import { HasUnsavedChanges } from '../../guards/unsaved-changes.guard';
 
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -29,7 +31,23 @@ interface RoleOption { id: number; name: string; }
     styleUrls: ['./user-detail.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class UserDetailComponent {
+export class UserDetailComponent implements HasUnsavedChanges {
+  /** "Leave without saving?" for unsavedChangesGuard and the browser's own unload prompt. */
+  readonly leave = new LeaveConfirmation();
+
+  private get hasUnsavedChanges(): boolean {
+    return this.form.dirty;
+  }
+
+  canLeave(): boolean | Promise<boolean> {
+    return this.leave.ask(this.hasUnsavedChanges);
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges) event.preventDefault();
+  }
+
   /** OnPush: to mark the view dirty when async data arrives (see markDirty). */
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -178,7 +196,9 @@ export class UserDetailComponent {
             this.showError(res.message);
             return;
           }
-          this.router.navigate(['/users']);
+          this.leave.skipNext();
+          this.leave.skipNext();
+        this.router.navigate(['/users']);
         },
         error: err => { this.saving.set(false); this.showError(this.extract(err)); }
       });
@@ -282,6 +302,7 @@ export class UserDetailComponent {
         this.deleting.set(false);
         this.confirmOpen.set(false);
         if (!res.success) { this.showError(res.message); return; }
+        this.leave.skipNext();
         this.router.navigate(['/users']);
       },
       error: err => {

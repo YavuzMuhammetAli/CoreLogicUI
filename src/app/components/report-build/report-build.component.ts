@@ -1,4 +1,7 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject, OnInit, signal, HostListener } from '@angular/core';
+import { LeaveConfirmation } from '../../utils/leave-confirmation';
+import { HasUnsavedChanges } from '../../guards/unsaved-changes.guard';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -76,12 +79,28 @@ function isDateColumnType(type: string): boolean {
  */
 @Component({
     selector: 'app-report-build',
-    imports: [ReactiveFormsModule, RouterLink, AppChartComponent, TranslatePipe, IconComponent],
+    imports: [ConfirmDialogComponent, ReactiveFormsModule, RouterLink, AppChartComponent, TranslatePipe, IconComponent],
     templateUrl: './report-build.component.html',
     styleUrls: ['./report-build.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ReportBuildComponent implements OnInit {
+export class ReportBuildComponent implements OnInit, HasUnsavedChanges {
+  /** "Leave without saving?" for unsavedChangesGuard and the browser's own unload prompt. */
+  readonly leave = new LeaveConfirmation();
+
+  private get hasUnsavedChanges(): boolean {
+    return this.form.dirty;
+  }
+
+  canLeave(): boolean | Promise<boolean> {
+    return this.leave.ask(this.hasUnsavedChanges);
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges) event.preventDefault();
+  }
+
   /** OnPush: to mark the view dirty when async data arrives (see markDirty). */
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
@@ -487,6 +506,7 @@ export class ReportBuildComponent implements OnInit {
       next: res => {
         this.saving = false;
         if (res.success) {
+          this.leave.skipNext();
           this.router.navigate(['/reports']);
         } else {
           this.submitError = res.message ?? this.languageService.t('report.build.saveFailed');

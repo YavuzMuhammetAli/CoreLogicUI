@@ -48,6 +48,7 @@ export const routes: Routes = [
       // The fixed "new" segment must come before the ":id" param — otherwise Angular captures the "new" string as an ID
       {
         path: 'models/:typeName/new',
+        canDeactivate: [unsavedChangesGuard],
         canActivate: [modelPermissionGuard('create')],
         data: { mode: 'new' },
         loadComponent: () =>
@@ -55,6 +56,7 @@ export const routes: Routes = [
       },
       {
         path: 'models/:typeName/:id',
+        canDeactivate: [unsavedChangesGuard],
         canActivate: [modelPermissionGuard('read')],
         loadComponent: () =>
           import('./components/model-detail/model-detail.component').then(m => m.ModelDetailComponent)
@@ -68,6 +70,7 @@ export const routes: Routes = [
       // The fixed "new" segment must come before the ":typeName" param — otherwise Angular captures the "new" string as a type name
       {
         path: 'build/new',
+        canDeactivate: [unsavedChangesGuard],
         canActivate: [adminGuard],
         data: { mode: 'new' },
         loadComponent: () =>
@@ -84,6 +87,7 @@ export const routes: Routes = [
       // ":typeName" opens an existing model/draft in edit mode
       {
         path: 'build/:typeName',
+        canDeactivate: [unsavedChangesGuard],
         canActivate: [adminGuard],
         loadComponent: () =>
           import('./components/table-detail/table-detail.component').then(m => m.TableDetailComponent)
@@ -131,6 +135,7 @@ export const routes: Routes = [
       // The fixed "new" segment must come before the ":id" param
       {
         path: 'users/new',
+        canDeactivate: [unsavedChangesGuard],
         canActivate: [adminGuard],
         data: { mode: 'new' },
         loadComponent: () =>
@@ -138,6 +143,7 @@ export const routes: Routes = [
       },
       {
         path: 'users/:id',
+        canDeactivate: [unsavedChangesGuard],
         canActivate: [adminGuard],
         loadComponent: () =>
           import('./components/user-detail/user-detail.component').then(m => m.UserDetailComponent)
@@ -150,6 +156,7 @@ export const routes: Routes = [
       },
       {
         path: 'permissions/:id',
+        canDeactivate: [unsavedChangesGuard],
         canActivate: [adminGuard],
         loadComponent: () =>
           import('./components/user-permission-detail/user-permission-detail.component').then(m => m.UserPermissionDetailComponent)
@@ -163,6 +170,7 @@ export const routes: Routes = [
       // The fixed "new" segment must come before the ":id" param — otherwise the "new" string is captured as an ID
       {
         path: 'roles/new',
+        canDeactivate: [unsavedChangesGuard],
         canActivate: [adminGuard],
         data: { mode: 'new' },
         loadComponent: () =>
@@ -170,6 +178,7 @@ export const routes: Routes = [
       },
       {
         path: 'roles/:id',
+        canDeactivate: [unsavedChangesGuard],
         canActivate: [adminGuard],
         loadComponent: () =>
           import('./components/role-detail/role-detail.component').then(m => m.RoleDetailComponent)
@@ -281,11 +290,13 @@ export const routes: Routes = [
       // The fixed "new" segment must come before the ":id" param — otherwise the "new" string is captured as an ID
       {
         path: 'reports/new',
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
           import('./components/report-build/report-build.component').then(m => m.ReportBuildComponent)
       },
       {
         path: 'reports/:id/edit',
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
           import('./components/report-build/report-build.component').then(m => m.ReportBuildComponent)
       },
@@ -311,11 +322,13 @@ export const routes: Routes = [
       // The fixed "new" segment must come before the ":id" param — otherwise the "new" string is captured as an ID
       {
         path: 'dashboard/new',
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
           import('./components/dashboard-build/dashboard-build.component').then(m => m.DashboardBuildComponent)
       },
       {
         path: 'dashboard/:id/edit',
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
           import('./components/dashboard-build/dashboard-build.component').then(m => m.DashboardBuildComponent)
       },

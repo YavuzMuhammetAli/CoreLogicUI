@@ -1,5 +1,8 @@
 import '../../i18n/lazy/datatype-help'; // the help.* dictionary is loaded with this chunk
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, ViewChild, inject, OnDestroy, signal } from '@angular/core';
+import { LeaveConfirmation } from '../../utils/leave-confirmation';
+import { HasUnsavedChanges } from '../../guards/unsaved-changes.guard';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { Location } from '@angular/common';
 import { ReactiveFormsModule, AbstractControl, FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
@@ -139,7 +142,7 @@ const SEQUENCE_TEMPLATE = "TODAY('ddMMyyyy') & '-' & SEQ(3, TODAY('ddMMyyyy'))";
  */
 @Component({
     selector: 'app-table-detail',
-    imports: [
+    imports: [ConfirmDialogComponent, 
     ReactiveFormsModule,
     RouterLink,
     TranslatePipe,
@@ -155,7 +158,23 @@ const SEQUENCE_TEMPLATE = "TODAY('ddMMyyyy') & '-' & SEQ(3, TODAY('ddMMyyyy'))";
     styleUrls: ['./table-detail.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class TableDetailComponent implements OnDestroy {
+export class TableDetailComponent implements OnDestroy, HasUnsavedChanges {
+  /** "Leave without saving?" for unsavedChangesGuard and the browser's own unload prompt. */
+  readonly leave = new LeaveConfirmation();
+
+  private get hasUnsavedChanges(): boolean {
+    return this.rootGroup?.dirty === true;
+  }
+
+  canLeave(): boolean | Promise<boolean> {
+    return this.leave.ask(this.hasUnsavedChanges);
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges) event.preventDefault();
+  }
+
   /** OnPush: to mark the view dirty when async data arrives (see markDirty). */
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly notifications = inject(NotificationService);
@@ -517,6 +536,7 @@ export class TableDetailComponent implements OnDestroy {
 
   /** Opens a saved sub-model in its own edit screen. */
   openSubModel(typeName: string): void {
+    this.leave.skipNext();
     this.router.navigate(['/build', typeName]);
   }
 
@@ -1261,6 +1281,7 @@ export class TableDetailComponent implements OnDestroy {
         this.isSaved = true;
         this.savedRootName = rootName;
         this.submitSuccess = true;
+        this.rootGroup.markAsPristine();   // saved: leaving no longer asks
 
         // G1: The model is now saved — relationships pending in memory are sent to the server.
         this.relationshipsTab?.flush(rootName);
@@ -1448,6 +1469,7 @@ export class TableDetailComponent implements OnDestroy {
         this.isSaved = true;
         this.savedRootName = rootName;
         this.submitSuccess = true;
+        this.rootGroup.markAsPristine();   // saved: leaving no longer asks
         this.submitMessage = this.languageService.t('table.detail.changesSaved');
 
         // Refresh the diff baseline: columns added after this save are now "existing"
@@ -1573,6 +1595,7 @@ export class TableDetailComponent implements OnDestroy {
         if (res.success) {
           this.submitSuccess = true;
           this.submitMessage = res.message ?? this.languageService.t('table.detail.publishSuccess');
+          this.leave.skipNext();
           this.router.navigate(['/models']);
         } else {
           this.submitSuccess = false;

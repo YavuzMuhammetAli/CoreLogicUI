@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnDestroy, OnInit, ViewChild, HostListener } from '@angular/core';
+import { LeaveConfirmation } from '../../utils/leave-confirmation';
+import { HasUnsavedChanges } from '../../guards/unsaved-changes.guard';
 import { Location } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -145,7 +147,23 @@ const TAB_RENDER_STEP = 100;
     styleUrls: ['./model-detail.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ModelDetailComponent implements OnInit, OnDestroy {
+export class ModelDetailComponent implements OnInit, OnDestroy, HasUnsavedChanges {
+  /** "Leave without saving?" for unsavedChangesGuard and the browser's own unload prompt. */
+  readonly leave = new LeaveConfirmation();
+
+  private get hasUnsavedChanges(): boolean {
+    return !!this.editForm?.dirty || this.totalStagedCount > 0;
+  }
+
+  canLeave(): boolean | Promise<boolean> {
+    return this.leave.ask(this.hasUnsavedChanges);
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges) event.preventDefault();
+  }
+
   /** OnPush: to mark the view dirty when async data arrives (see markDirty). */
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -835,6 +853,7 @@ export class ModelDetailComponent implements OnInit, OnDestroy {
       next: res => {
         this.deleting = false;
         if (res.success) {
+          this.leave.skipNext();
           this.router.navigate(['/models', this.typeName]);
         }
       },

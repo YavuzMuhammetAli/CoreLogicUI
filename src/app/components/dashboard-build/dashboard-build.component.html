@@ -172,3 +172,12 @@
     </form>
   }
 }
+
+<!-- Leaving with unsaved changes (unsavedChangesGuard) -->
+<app-confirm-dialog
+  [open]="leave.open()"
+  [title]="'common.leaveTitle' | t"
+  [message]="'common.leaveMessage' | t"
+  [confirmLabel]="'common.leaveConfirm' | t"
+  (confirmed)="leave.answer(true)"
+  (cancelled)="leave.answer(false)" />
