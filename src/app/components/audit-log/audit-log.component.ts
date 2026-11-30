@@ -7,12 +7,12 @@ import { AuditLog } from '../../models/auditLog';
 import { LanguageService } from '../../services/language.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { markDirty } from '../../utils/change-detection';
-import { pageWindow } from '../../utils/pagination';
 import { IconComponent } from '../shared/icon/icon.component';
+import { PagerComponent } from '../shared/pager/pager.component';
 
 @Component({
     selector: 'app-audit-log',
-    imports: [CommonModule, FormsModule, TranslatePipe, IconComponent],
+    imports: [PagerComponent, CommonModule, FormsModule, TranslatePipe, IconComponent],
     templateUrl: './audit-log.component.html',
     styleUrl: './audit-log.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -51,9 +51,6 @@ export class AuditLogComponent implements OnInit {
 
   pageRangeStart = computed(() => this.total() === 0 ? 0 : (this.pageIndex() - 1) * this.pageSize() + 1);
   pageRangeEnd = computed(() => Math.min(this.pageIndex() * this.pageSize(), this.total()));
-
-  /** Sliding window of at most 5 for page number buttons (page 1 and the last page are always shown). */
-  visiblePages = computed(() => pageWindow(this.pageIndex(), this.totalPages()));
 
   ngOnInit(): void {
     this.load();
@@ -113,8 +110,6 @@ export class AuditLogComponent implements OnInit {
     this.fetch();   // pagination is server-side — a new page must be requested
   }
 
-  prevPage(): void { this.goToPage(this.pageIndex() - 1); }
-  nextPage(): void { this.goToPage(this.pageIndex() + 1); }
 
   changePageSize(size: number): void {
     this.pageSize.set(size);

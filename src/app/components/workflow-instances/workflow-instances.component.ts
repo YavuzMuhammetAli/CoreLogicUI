@@ -7,8 +7,8 @@ import { TranslatePipe } from '../../pipes/translate.pipe';
 import { ModelLabelPipe } from '../../pipes/model-label.pipe';
 import { WorkflowInstance, WorkflowInstanceStatus } from '../../models/workflow.model';
 import { formatDate } from '../../utils/locale-format';
-import { pageWindow } from '../../utils/pagination';
 import { IconComponent } from '../shared/icon/icon.component';
+import { PagerComponent } from '../shared/pager/pager.component';
 
 /** Workflow filter option: code + name (versions share the same code). */
 interface CodeOption {
@@ -25,7 +25,7 @@ const STATUSES: ReadonlyArray<WorkflowInstanceStatus> = ['Running', 'Completed',
  */
 @Component({
     selector: 'app-workflow-instances',
-    imports: [RouterLink, TranslatePipe, ModelLabelPipe, IconComponent],
+    imports: [PagerComponent, RouterLink, TranslatePipe, ModelLabelPipe, IconComponent],
     templateUrl: './workflow-instances.component.html',
     styleUrl: './workflow-instances.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -55,7 +55,6 @@ export class WorkflowInstancesComponent implements OnInit {
   readonly error = signal<string | null>(null);
 
   readonly totalPages = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize())));
-  readonly visiblePages = computed(() => pageWindow(this.pageIndex(), this.totalPages()));
 
   ngOnInit(): void {
     this.workflowService.list().subscribe({

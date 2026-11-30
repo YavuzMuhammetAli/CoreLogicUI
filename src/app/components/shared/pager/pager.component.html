@@ -1,0 +1,30 @@
+@if (totalPages() > 1) {
+  <nav class="pagination" [attr.aria-label]="ariaLabel() ?? ('common.paginationAria' | t)">
+    <button class="page-btn" type="button" (click)="go(page() - 1)"
+            [disabled]="page() === 1" [attr.aria-label]="'common.prevPage' | t">
+      <app-icon name="chevron_left" size="16" />
+    </button>
+
+    @if (first() > 1) {
+      <button class="page-btn" type="button" (click)="go(1)">1</button>
+      @if (first() > 2) { <span class="page-ellipsis">…</span> }
+    }
+
+    @for (p of window(); track p) {
+      <button class="page-btn" type="button"
+              [class.page-btn--active]="p === page()"
+              [attr.aria-current]="p === page() ? 'page' : null"
+              (click)="go(p)">{{ p }}</button>
+    }
+
+    @if (last() < totalPages()) {
+      @if (last() < totalPages() - 1) { <span class="page-ellipsis">…</span> }
+      <button class="page-btn" type="button" (click)="go(totalPages())">{{ totalPages() }}</button>
+    }
+
+    <button class="page-btn" type="button" (click)="go(page() + 1)"
+            [disabled]="page() === totalPages()" [attr.aria-label]="'common.nextPage' | t">
+      <app-icon name="chevron_right" size="16" />
+    </button>
+  </nav>
+}

@@ -92,26 +92,8 @@
 
     <div class="table-footer">
       <span class="td-muted">{{ 'workflow.instances.count' | t: { total: total() } }}</span>
-      @if (totalPages() > 1) {
-        <nav class="pagination" [attr.aria-label]="'audit.paginationAriaLabel' | t">
-          <button class="page-btn" type="button" (click)="goToPage(pageIndex() - 1)"
-                  [disabled]="pageIndex() === 1" [attr.aria-label]="'audit.prevPage' | t"><app-icon name="chevron_left" size="16" /></button>
-          @if (visiblePages()[0] > 1) {
-            <button class="page-btn" type="button" (click)="goToPage(1)">1</button>
-            @if (visiblePages()[0] > 2) { <span class="page-ellipsis">…</span> }
-          }
-          @for (p of visiblePages(); track p) {
-            <button class="page-btn" [class.page-btn--active]="p === pageIndex()" type="button"
-                    (click)="goToPage(p)" [attr.aria-current]="p === pageIndex() ? 'page' : null">{{ p }}</button>
-          }
-          @if (visiblePages()[visiblePages().length - 1] < totalPages()) {
-            @if (visiblePages()[visiblePages().length - 1] < totalPages() - 1) { <span class="page-ellipsis">…</span> }
-            <button class="page-btn" type="button" (click)="goToPage(totalPages())">{{ totalPages() }}</button>
-          }
-          <button class="page-btn" type="button" (click)="goToPage(pageIndex() + 1)"
-                  [disabled]="pageIndex() === totalPages()" [attr.aria-label]="'audit.nextPage' | t"><app-icon name="chevron_right" size="16" /></button>
-        </nav>
-      }
+      <app-pager [page]="pageIndex()" [totalPages]="totalPages()" [ariaLabel]="'audit.paginationAriaLabel' | t"
+                 (pageChange)="goToPage($event)" />
       <div class="page-size-selector">
         <label class="sr-only" for="inst-page-size">{{ 'audit.pageSizeAriaLabel' | t }}</label>
         <select id="inst-page-size" (change)="changePageSize(+$any($event.target).value)">

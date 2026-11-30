@@ -20,12 +20,12 @@ import { markDirty } from '../../utils/change-detection';
 import { RecordMetadataService } from '../../services/record-metadata.service';
 import { ListLayout } from '../../utils/screen-layout/screen-layout.model';
 import { ResolvedListColumn, resolveListColumns } from '../../utils/screen-layout/list-layout.resolve';
-import { pageWindow } from '../../utils/pagination';
 import {
   ColumnFilter, ColumnFilters, FilterKind, ListSort, activeFilterCount, ariaSortOf, filterKindOf, isSortable, nextSort,
   toListFilters
 } from '../../utils/list-query';
 import { IconComponent } from '../shared/icon/icon.component';
+import { PagerComponent } from '../shared/pager/pager.component';
 
 type DataRow = Record<string, unknown>;
 
@@ -38,7 +38,7 @@ interface FilterColumn {
 
 @Component({
     selector: 'app-model-data',
-    imports: [
+    imports: [PagerComponent, 
         CommonModule, RouterLink, DatePipe, ColumnVisibilityComponent,
         ConfirmDialogComponent, TranslatePipe, IconComponent
     ],
@@ -456,13 +456,6 @@ export class ModelDataComponent implements OnInit {
     return Math.min(this.pageIndex * this.pageSize, this.total);
   }
 
-  /**
-   * Visible range for the page number buttons — at most 5 pages.
-   * The window is centred as the page changes (first/last page and an ellipsis are shown).
-   */
-  get visiblePages(): number[] {
-    return pageWindow(this.pageIndex, this.totalPages);
-  }
 
   goToPage(p: number): void {
     if (p < 1 || p > this.totalPages || p === this.pageIndex) return;
@@ -471,8 +464,6 @@ export class ModelDataComponent implements OnInit {
     this.loadRows();
   }
 
-  prevPage(): void { this.goToPage(this.pageIndex - 1); }
-  nextPage(): void { this.goToPage(this.pageIndex + 1); }
 
   changePageSize(size: number): void {
     this.pageSize  = size;

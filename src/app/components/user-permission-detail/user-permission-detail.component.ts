@@ -15,8 +15,8 @@ import { TranslatePipe } from '../../pipes/translate.pipe';
 import { HelpHintComponent } from '../shared/help-hint/help-hint.component';
 import { LanguageService } from '../../services/language.service';
 import { markDirty } from '../../utils/change-detection';
-import { pageWindow } from '../../utils/pagination';
 import { IconComponent } from '../shared/icon/icon.component';
+import { PagerComponent } from '../shared/pager/pager.component';
 
 /** Temporary permission row used for editing (same structure as role-detail) */
 export interface PermissionRow {
@@ -37,7 +37,7 @@ export interface PermissionRow {
 
 @Component({
     selector: 'app-user-permission-detail',
-    imports: [ConfirmDialogComponent, FormsModule, RouterLink, TranslatePipe, HelpHintComponent, IconComponent],
+    imports: [PagerComponent, ConfirmDialogComponent, FormsModule, RouterLink, TranslatePipe, HelpHintComponent, IconComponent],
     templateUrl: './user-permission-detail.component.html',
     styleUrls: ['./user-permission-detail.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -118,8 +118,6 @@ export class UserPermissionDetailComponent implements OnInit, HasUnsavedChanges 
     return this.filteredPermRows().slice(start, start + this.modelPageSize);
   });
 
-  /** Page number buttons — sliding window of at most 5 (first/last page handled separately in the template) */
-  modelPages = computed(() => pageWindow(this.modelPageIndex(), this.modelTotalPages()));
 
   modelRangeStart = computed(() =>
     this.filteredPermRows().length === 0 ? 0 : (this.modelPageIndex() - 1) * this.modelPageSize + 1

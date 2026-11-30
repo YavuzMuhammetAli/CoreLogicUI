@@ -17,10 +17,10 @@ import { ModelPermission } from '../../services/permission.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { LanguageService } from '../../services/language.service';
 import { markDirty } from '../../utils/change-detection';
-import { pageWindow } from '../../utils/pagination';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { HelpHintComponent } from '../shared/help-hint/help-hint.component';
 import { IconComponent } from '../shared/icon/icon.component';
+import { PagerComponent } from '../shared/pager/pager.component';
 
 /** Keys of the fixed targets shown in the landing page dropdown — labels are resolved with LanguageService.t() */
 const FIXED_LANDING_PAGE_KEYS: { value: string; labelKey: string }[] = [
@@ -48,7 +48,7 @@ export interface RolePermissionRow {
 
 @Component({
     selector: 'app-role-detail',
-    imports: [FormsModule, RouterLink, TranslatePipe, ConfirmDialogComponent, HelpHintComponent, IconComponent],
+    imports: [PagerComponent, FormsModule, RouterLink, TranslatePipe, ConfirmDialogComponent, HelpHintComponent, IconComponent],
     templateUrl: './role-detail.component.html',
     styleUrls: ['./role-detail.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -178,8 +178,6 @@ export class RoleDetailComponent implements OnInit, HasUnsavedChanges {
     return this.filteredPermRows().slice(start, start + this.modelPageSize);
   });
 
-  /** Page number buttons — sliding window of at most 5 (first/last page handled separately in the template) */
-  modelPages = computed(() => pageWindow(this.modelPageIndex(), this.modelTotalPages()));
 
   modelRangeStart = computed(() =>
     this.filteredPermRows().length === 0 ? 0 : (this.modelPageIndex() - 1) * this.modelPageSize + 1
