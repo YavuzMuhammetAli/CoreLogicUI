@@ -42,6 +42,7 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.
 import { DesignSettings, DesignSettingsDialogComponent } from '../shared/design-settings-dialog/design-settings-dialog.component';
 import { roleNames } from '../shared/role-picker/role-picker.component';
 import { SidebarNavComponent } from '../layout/sidebar-nav/sidebar-nav.component';
+import { IssuePanelItem, IssuesPanelComponent } from '../shared/issues-panel/issues-panel.component';
 
 /** A row drawn in the tree: folder header, link, or the drop zone at the end of a folder. */
 type TreeRow =
@@ -93,7 +94,7 @@ const PAGE_ICONS: Record<NavPage, IconName> = {
  */
 @Component({
     selector: 'app-nav-designer',
-    imports: [
+    imports: [IssuesPanelComponent, 
         TranslatePipe, RouterLink, IconComponent, ModelIconComponent, ModelIconPickerComponent, ConfirmDialogComponent,
         DesignSettingsDialogComponent, SidebarNavComponent
     ],
@@ -132,7 +133,6 @@ export class NavDesignerComponent implements HasUnsavedChanges {
 
   readonly narrow = signal(false);
   readonly preview = signal(false);
-  readonly issuesOpen = signal(true);
   readonly paletteSearch = signal('');
   readonly settingsOpen = signal(false);
   readonly metaDefault = signal(false);
@@ -156,6 +156,11 @@ export class NavDesignerComponent implements HasUnsavedChanges {
 
   readonly issues = computed<NavIssue[]>(() => validateNavLayout(this.doc(), this.facts(), 'publish'));
   readonly errorCount = computed(() => this.issues().filter(i => i.severity === 'error').length);
+  /** The issues as panel rows (text in this designer's vocabulary). */
+  readonly issueItems = computed<IssuePanelItem[]>(() => this.issues().map(issue => ({
+    severity: issue.severity,
+    text: this.issueText(issue)
+  })));
   readonly placedModels = computed(() => placedNavModels(this.doc()));
 
   readonly rows = computed<TreeRow[]>(() => {

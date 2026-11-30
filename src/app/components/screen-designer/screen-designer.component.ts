@@ -38,6 +38,7 @@ import {
 } from './designer/form-layout.commands';
 import { hideListColumn, moveColumnBy, setColumnWidth } from './designer/list-layout.commands';
 import { IconComponent } from '../shared/icon/icon.component';
+import { IssuePanelItem, IssuesPanelComponent } from '../shared/issues-panel/issues-panel.component';
 
 const EMPTY_FORM: FormLayout = { schemaVersion: 1, tabs: [], hiddenColumns: [] };
 const EMPTY_LIST: ListLayout = { schemaVersion: 1, columns: [] };
@@ -66,7 +67,7 @@ type SaveOutcome = { ok: true; data: ScreenLayoutSaveResultDto; message: string 
  */
 @Component({
     selector: 'app-screen-designer',
-    imports: [
+    imports: [IssuesPanelComponent, 
         TranslatePipe, RouterLink, ConfirmDialogComponent, FormDesignerComponent, ListDesignerComponent, IconComponent,
         DesignSettingsDialogComponent
     ],
@@ -118,7 +119,6 @@ export class ScreenDesignerComponent implements HasUnsavedChanges {
   readonly previewWidth = computed(() => PREVIEW_WIDTH[this.previewFrame()]);
   readonly fullscreen = signal(false);
   readonly narrow = signal(false);
-  readonly issuesOpen = signal(true);
 
   readonly confirmDiscard = signal(false);
   readonly confirmReset = signal(false);
@@ -138,6 +138,12 @@ export class ScreenDesignerComponent implements HasUnsavedChanges {
   readonly listIssues = computed(() => validateLayout(this.listStore.doc(), 'list', this.facts(), 'publish'));
   readonly issues = computed<LayoutIssue[]>(() => this.view() === 'form' ? this.formIssues() : this.listIssues());
   readonly errorCount = computed(() => this.issues().filter(i => i.severity === 'error').length);
+  /** The issues as panel rows: text and the quick-fix label in this designer's vocabulary. */
+  readonly issueItems = computed<IssuePanelItem[]>(() => this.issues().map(issue => ({
+    severity: issue.severity,
+    text: this.issueText(issue),
+    fixLabel: this.canFix(issue) ? this.languageService.t('screen.designer.fix.' + issue.code) : null
+  })));
 
   readonly currentStore = computed(() => this.view() === 'form' ? this.formStore : this.listStore);
   readonly currentState = computed(() => this.view() === 'form' ? this.formState() : this.listState());

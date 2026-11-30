@@ -311,31 +311,7 @@
       </aside>
     </div>
 
-    <!-- ─── Issues ────────────────────────────────────────────────────────── -->
-    <section class="panel issues">
-      <button type="button" class="issues-head" (click)="issuesOpen.set(!issuesOpen())" [attr.aria-expanded]="issuesOpen()">
-        <span class="eyebrow">{{ 'screen.designer.issues' | t }}</span>
-        <span class="cluster">
-          @if (errorCount() > 0) { <span class="badge badge-danger">{{ 'screen.designer.errorCount' | t:{ count: errorCount() } }}</span> }
-          @if (issues().length - errorCount() > 0) {
-            <span class="badge badge-warn">{{ 'screen.designer.warningCount' | t:{ count: issues().length - errorCount() } }}</span>
-          }
-          @if (issues().length === 0) { <span class="badge badge-success">{{ 'screen.designer.noIssuesBadge' | t }}</span> }
-        </span>
-      </button>
-      @if (issuesOpen() && issues().length > 0) {
-        <ul class="issue-list">
-          @for (issue of issues(); track $index) {
-            <li class="issue">
-              <span class="badge" [class.badge-danger]="issue.severity === 'error'" [class.badge-warn]="issue.severity === 'warning'">
-                {{ ('screen.designer.severity.' + issue.severity) | t }}
-              </span>
-              <button type="button" class="issue-text" (click)="pickIssue(issue)">{{ issueText(issue) }}</button>
-            </li>
-          }
-        </ul>
-      }
-    </section>
+    <app-issues-panel [items]="issueItems()" (picked)="pickIssue(issues()[$event])" />
   </div>
 }
 

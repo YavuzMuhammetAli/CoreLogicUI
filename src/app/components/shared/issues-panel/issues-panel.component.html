@@ -1,0 +1,26 @@
+<!-- Issues: those blocking publish (error) and informational notes (warning/info) -->
+<section class="panel issues">
+  <button type="button" class="issues-head" (click)="open.set(!open())" [attr.aria-expanded]="open()">
+    <span class="eyebrow">{{ 'screen.designer.issues' | t }}</span>
+    <span class="cluster">
+      @if (errorCount() > 0) { <span class="badge badge-danger">{{ 'screen.designer.errorCount' | t:{ count: errorCount() } }}</span> }
+      @if (otherCount() > 0) { <span class="badge badge-warn">{{ 'screen.designer.warningCount' | t:{ count: otherCount() } }}</span> }
+      @if (items().length === 0) { <span class="badge badge-success">{{ 'screen.designer.noIssuesBadge' | t }}</span> }
+    </span>
+  </button>
+  @if (open() && items().length > 0) {
+    <ul class="issue-list">
+      @for (item of items(); track $index; let i = $index) {
+        <li class="issue">
+          <span class="badge" [class.badge-danger]="item.severity === 'error'" [class.badge-warn]="item.severity === 'warning'">
+            {{ ('screen.designer.severity.' + item.severity) | t }}
+          </span>
+          <button type="button" class="issue-text" (click)="picked.emit(i)">{{ item.text }}</button>
+          @if (item.fixLabel) {
+            <button type="button" class="btn btn-ghost btn-sm" (click)="fixed.emit(i)">{{ item.fixLabel }}</button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>
