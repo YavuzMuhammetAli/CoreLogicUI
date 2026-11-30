@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, inject, OnInit, signal, HostListener } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { LeaveConfirmation } from '../../utils/leave-confirmation';
 import { HasUnsavedChanges } from '../../guards/unsaved-changes.guard';
 
@@ -22,6 +22,7 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.
 import { HelpHintComponent } from '../shared/help-hint/help-hint.component';
 import { IconComponent } from '../shared/icon/icon.component';
 import { PagerComponent } from '../shared/pager/pager.component';
+import { LeaveDialogComponent } from '../shared/leave-dialog/leave-dialog.component';
 
 /** Keys of the fixed targets shown in the landing page dropdown — labels are resolved with LanguageService.t() */
 const FIXED_LANDING_PAGE_KEYS: { value: string; labelKey: string }[] = [
@@ -49,27 +50,23 @@ export interface RolePermissionRow {
 
 @Component({
     selector: 'app-role-detail',
-    imports: [PagerComponent, FormsModule, RouterLink, TranslatePipe, ConfirmDialogComponent, HelpHintComponent, IconComponent],
+    imports: [LeaveDialogComponent, PagerComponent, FormsModule, RouterLink, TranslatePipe, ConfirmDialogComponent, HelpHintComponent, IconComponent],
     templateUrl: './role-detail.component.html',
     styleUrls: ['./role-detail.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RoleDetailComponent implements OnInit, HasUnsavedChanges {
   /** "Leave without saving?" for unsavedChangesGuard and the browser's own unload prompt. */
-  readonly leave = new LeaveConfirmation();
+  readonly leave = new LeaveConfirmation(() => this.hasUnsavedChanges);
 
   private get hasUnsavedChanges(): boolean {
     return this.permRows().some(r => r.dirty);
   }
 
   canLeave(): boolean | Promise<boolean> {
-    return this.leave.ask(this.hasUnsavedChanges);
+    return this.leave.ask();
   }
 
-  @HostListener('window:beforeunload', ['$event'])
-  onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.hasUnsavedChanges) event.preventDefault();
-  }
 
   /** OnPush: to mark the view dirty when async data arrives (see markDirty). */
   private readonly cdr = inject(ChangeDetectorRef);

@@ -34,7 +34,6 @@ import {
   NodeKind, createStep, nodeKindInfo, nodeKindOf, nodeTone
 } from '../../utils/workflow/workflow-node-types';
 import { SummaryLookup, assignmentSummary, stepSummary } from '../../utils/workflow/workflow-step-summary';
-import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { IDENTITY_CAMERA } from '../shared/workflow-canvas/workflow-canvas.camera';
 import {
   CanvasMenuAction, CanvasMoves, CanvasNodeMeta, CanvasSelection, WorkflowCanvasComponent
@@ -74,6 +73,7 @@ import { packageFileName, serializePackage, toPackage } from '../../utils/workfl
 import { downloadText } from '../../utils/download';
 import { IconComponent } from '../shared/icon/icon.component';
 import { LeaveConfirmation } from '../../utils/leave-confirmation';
+import { LeaveDialogComponent } from '../shared/leave-dialog/leave-dialog.component';
 
 type TabId = 'steps' | 'canvas' | 'trigger';
 
@@ -128,13 +128,12 @@ interface StepRow {
  */
 @Component({
     selector: 'app-workflow-build',
-    imports: [
+    imports: [LeaveDialogComponent, 
     ReactiveFormsModule,
     RouterLink,
     TranslatePipe,
     WorkflowCanvasComponent,
     WorkflowStepDialogComponent,
-    ConfirmDialogComponent,
     WorkflowPaletteComponent,
     WorkflowInspectorComponent,
     WorkflowIssuesPanelComponent,
@@ -174,7 +173,7 @@ export class WorkflowBuildComponent implements OnInit, HasUnsavedChanges {
   readonly identityCamera = IDENTITY_CAMERA;
 
   /** Is the "Kaydetmeden ayrıl?" (Leave without saving?) question open; resolver of the guard waiting for the answer. */
-  readonly leave = new LeaveConfirmation();
+  readonly leave = new LeaveConfirmation(() => this.store.dirty());
 
   /** Open step pop-up; null when closed. */
   readonly stepDialog = signal<StepDialogState | null>(null);
@@ -993,17 +992,9 @@ export class WorkflowBuildComponent implements OnInit, HasUnsavedChanges {
 
   /** The route guard asks: if there are unsaved changes the user is asked to confirm. */
   canLeave(): boolean | Promise<boolean> {
-    return this.leave.ask(this.store.dirty());
+    return this.leave.ask();
   }
 
-  /** Tab close / reload does not pass through the route guard; the browser's own warning is requested. */
-  @HostListener('window:beforeunload', ['$event'])
-  onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (!this.store.dirty()) return;
-    event.preventDefault();
-    // Old browsers only show the warning if returnValue is set.
-    event.returnValue = '';
-  }
 
   private initialTab(): TabId {
     if (!isPlatformBrowser(this.platformId) || typeof window.matchMedia !== 'function') return 'steps';

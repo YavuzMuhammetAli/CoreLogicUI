@@ -85,12 +85,10 @@ export const SCREEN_I18N: Translations = {
     tr: 'Bu ekranın tasarımı (taslak ve yayındaki) kaldırılır; kullanıcılar ekranı tasarım öncesindeki varsayılan görünümle görür.',
     en: 'The design of this screen (draft and published) is removed; users see the default view from before the design.'
   },
-  'screen.designer.leaveTitle': { tr: 'Kaydedilmemiş değişiklikler var', en: 'You have unsaved changes' },
   'screen.designer.leaveMessage': {
     tr: 'Sayfadan ayrılırsanız kaydedilmemiş tasarım değişiklikleri kaybolur.',
     en: 'If you leave the page, unsaved design changes will be lost.'
   },
-  'screen.designer.leaveConfirm': { tr: 'Kaydetmeden çık', en: 'Leave without saving' },
 
   // Sorun paneli
   'screen.designer.issues': { tr: 'Sorunlar', en: 'Issues' },

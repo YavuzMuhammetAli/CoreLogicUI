@@ -44,6 +44,7 @@ import { roleNames } from '../shared/role-picker/role-picker.component';
 import { SidebarNavComponent } from '../layout/sidebar-nav/sidebar-nav.component';
 import { IssuePanelItem, IssuesPanelComponent } from '../shared/issues-panel/issues-panel.component';
 import { LeaveConfirmation } from '../../utils/leave-confirmation';
+import { LeaveDialogComponent } from '../shared/leave-dialog/leave-dialog.component';
 
 /** A row drawn in the tree: folder header, link, or the drop zone at the end of a folder. */
 type TreeRow =
@@ -95,7 +96,7 @@ const PAGE_ICONS: Record<NavPage, IconName> = {
  */
 @Component({
     selector: 'app-nav-designer',
-    imports: [IssuesPanelComponent, 
+    imports: [LeaveDialogComponent, IssuesPanelComponent, 
         TranslatePipe, RouterLink, IconComponent, ModelIconComponent, ModelIconPickerComponent, ConfirmDialogComponent,
         DesignSettingsDialogComponent, SidebarNavComponent
     ],
@@ -140,7 +141,7 @@ export class NavDesignerComponent implements HasUnsavedChanges {
   readonly metaEnabled = signal(true);
   readonly iconPickerFor = signal<string | null>(null);
   readonly confirmDiscard = signal(false);
-  readonly leave = new LeaveConfirmation();
+  readonly leave = new LeaveConfirmation(() => this.store.dirty());
 
   // ─── Derived ───────────────────────────────────────────────────────────────
 
@@ -722,11 +723,7 @@ export class NavDesignerComponent implements HasUnsavedChanges {
   // ─── Leaving ───────────────────────────────────────────────────────────────
 
   canLeave(): boolean | Promise<boolean> {
-    return this.leave.ask(this.store.dirty());
+    return this.leave.ask();
   }
 
-  @HostListener('window:beforeunload', ['$event'])
-  onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.store.dirty()) event.preventDefault();
-  }
 }

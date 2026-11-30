@@ -835,12 +835,10 @@ export const WORKFLOW_I18N: Translations = {
   'workflow.build.saveFailed': { tr: 'Akış kaydedilemedi.', en: 'Workflow could not be saved.' },
   'workflow.build.loadFailed': { tr: 'Akış yüklenemedi.', en: 'Workflow could not be loaded.' },
   'workflow.build.serverError': { tr: 'Sunucuya ulaşılamadı.', en: 'Could not reach the server.' },
-  'workflow.build.leaveTitle': { tr: 'Kaydedilmemiş değişiklikler', en: 'Unsaved changes' },
   'workflow.build.leaveMessage': {
     tr: 'Akışta kaydetmediğiniz değişiklikler var. Kaydetmeden ayrılırsanız bu değişiklikler kaybolur.',
     en: 'This workflow has changes you have not saved. If you leave without saving, they will be lost.'
   },
-  'workflow.build.leaveConfirm': { tr: 'Kaydetmeden ayrıl', en: 'Leave without saving' },
 
   // ── my-tasks ──────────────────────────────────────────────────────────────
   'task.list.title': { tr: 'Görevlerim', en: 'My Tasks' },

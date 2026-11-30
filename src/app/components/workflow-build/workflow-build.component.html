@@ -368,13 +368,7 @@
 </form>
 
 <!-- When leaving with unsaved changes (the route guard waits for this answer). -->
-<app-confirm-dialog
-  [open]="leave.open()"
-  [title]="'workflow.build.leaveTitle' | t"
-  [message]="'workflow.build.leaveMessage' | t"
-  [confirmLabel]="'workflow.build.leaveConfirm' | t"
-  (confirmed)="leave.answer(true)"
-  (cancelled)="leave.answer(false)" />
+<app-leave-dialog [leave]="leave" message="workflow.build.leaveMessage" />
 
 @if (stepDialog(); as dialog) {
   <app-workflow-step-dialog

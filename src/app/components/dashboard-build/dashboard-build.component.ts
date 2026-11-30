@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, ElementRef, inject, OnInit, PLATFORM_ID, signal, ViewChild, HostListener } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, ElementRef, inject, OnInit, PLATFORM_ID, signal, ViewChild } from '@angular/core';
 import { LeaveConfirmation } from '../../utils/leave-confirmation';
 import { HasUnsavedChanges } from '../../guards/unsaved-changes.guard';
-import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { isPlatformBrowser } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -17,6 +16,7 @@ import { TranslatePipe } from '../../pipes/translate.pipe';
 import { ModelLabelPipe } from '../../pipes/model-label.pipe';
 import { markDirty } from '../../utils/change-detection';
 import { IconComponent } from '../shared/icon/icon.component';
+import { LeaveDialogComponent } from '../shared/leave-dialog/leave-dialog.component';
 
 /** Widget edited on the canvas — `reportName` is stripped on save (not in DashboardWidget). */
 interface EditableWidget extends DashboardWidget {
@@ -36,27 +36,23 @@ const ROW_PITCH_PX = 56;
  */
 @Component({
     selector: 'app-dashboard-build',
-    imports: [ConfirmDialogComponent, ReactiveFormsModule, RouterLink, TranslatePipe, ModelLabelPipe, IconComponent],
+    imports: [LeaveDialogComponent, ReactiveFormsModule, RouterLink, TranslatePipe, ModelLabelPipe, IconComponent],
     templateUrl: './dashboard-build.component.html',
     styleUrls: ['./dashboard-build.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DashboardBuildComponent implements OnInit, HasUnsavedChanges {
   /** "Leave without saving?" for unsavedChangesGuard and the browser's own unload prompt. */
-  readonly leave = new LeaveConfirmation();
+  readonly leave = new LeaveConfirmation(() => this.hasUnsavedChanges);
 
   private get hasUnsavedChanges(): boolean {
     return this.form.dirty || JSON.stringify(this.widgets()) !== this.savedWidgets;
   }
 
   canLeave(): boolean | Promise<boolean> {
-    return this.leave.ask(this.hasUnsavedChanges);
+    return this.leave.ask();
   }
 
-  @HostListener('window:beforeunload', ['$event'])
-  onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.hasUnsavedChanges) event.preventDefault();
-  }
 
   /** OnPush: to mark the view dirty when async data arrives (see markDirty). */
   private readonly cdr = inject(ChangeDetectorRef);

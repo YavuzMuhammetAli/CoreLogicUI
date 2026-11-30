@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject, OnInit, signal, HostListener } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { LeaveConfirmation } from '../../utils/leave-confirmation';
 import { HasUnsavedChanges } from '../../guards/unsaved-changes.guard';
-import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -29,6 +28,7 @@ import { TranslatePipe } from '../../pipes/translate.pipe';
 import { markDirty } from '../../utils/change-detection';
 import { aggregateAlias, reportColumnLabel } from '../../utils/report-column-label';
 import { IconComponent } from '../shared/icon/icon.component';
+import { LeaveDialogComponent } from '../shared/leave-dialog/leave-dialog.component';
 
 /** `labelKey` — translated in the template with `| t` (see report.i18n.ts 'report.operator.*'). */
 const OPERATORS: { value: ReportOperator; labelKey: string }[] = [
@@ -79,27 +79,23 @@ function isDateColumnType(type: string): boolean {
  */
 @Component({
     selector: 'app-report-build',
-    imports: [ConfirmDialogComponent, ReactiveFormsModule, RouterLink, AppChartComponent, TranslatePipe, IconComponent],
+    imports: [LeaveDialogComponent, ReactiveFormsModule, RouterLink, AppChartComponent, TranslatePipe, IconComponent],
     templateUrl: './report-build.component.html',
     styleUrls: ['./report-build.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ReportBuildComponent implements OnInit, HasUnsavedChanges {
   /** "Leave without saving?" for unsavedChangesGuard and the browser's own unload prompt. */
-  readonly leave = new LeaveConfirmation();
+  readonly leave = new LeaveConfirmation(() => this.hasUnsavedChanges);
 
   private get hasUnsavedChanges(): boolean {
     return this.form.dirty;
   }
 
   canLeave(): boolean | Promise<boolean> {
-    return this.leave.ask(this.hasUnsavedChanges);
+    return this.leave.ask();
   }
 
-  @HostListener('window:beforeunload', ['$event'])
-  onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.hasUnsavedChanges) event.preventDefault();
-  }
 
   /** OnPush: to mark the view dirty when async data arrives (see markDirty). */
   private readonly cdr = inject(ChangeDetectorRef);

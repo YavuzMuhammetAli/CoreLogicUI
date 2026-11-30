@@ -40,6 +40,7 @@ import { hideListColumn, moveColumnBy, setColumnWidth } from './designer/list-la
 import { IconComponent } from '../shared/icon/icon.component';
 import { IssuePanelItem, IssuesPanelComponent } from '../shared/issues-panel/issues-panel.component';
 import { LeaveConfirmation } from '../../utils/leave-confirmation';
+import { LeaveDialogComponent } from '../shared/leave-dialog/leave-dialog.component';
 
 const EMPTY_FORM: FormLayout = { schemaVersion: 1, tabs: [], hiddenColumns: [] };
 const EMPTY_LIST: ListLayout = { schemaVersion: 1, columns: [] };
@@ -68,7 +69,7 @@ type SaveOutcome = { ok: true; data: ScreenLayoutSaveResultDto; message: string 
  */
 @Component({
     selector: 'app-screen-designer',
-    imports: [IssuesPanelComponent, 
+    imports: [LeaveDialogComponent, IssuesPanelComponent, 
         TranslatePipe, RouterLink, ConfirmDialogComponent, FormDesignerComponent, ListDesignerComponent, IconComponent,
         DesignSettingsDialogComponent
     ],
@@ -123,7 +124,7 @@ export class ScreenDesignerComponent implements HasUnsavedChanges {
 
   readonly confirmDiscard = signal(false);
   readonly confirmReset = signal(false);
-  readonly leave = new LeaveConfirmation();
+  readonly leave = new LeaveConfirmation(() => this.anyDirty());
   /** Request to switch to another design while dirty — awaits confirmation. */
   readonly pendingSwitch = signal<{ id: number | null } | null>(null);
   /** Variant dialog: a new design or the selected variant's settings. */
@@ -726,11 +727,7 @@ export class ScreenDesignerComponent implements HasUnsavedChanges {
   // ─── Leaving ───────────────────────────────────────────────────────────────
 
   canLeave(): boolean | Promise<boolean> {
-    return this.leave.ask(this.anyDirty());
+    return this.leave.ask();
   }
 
-  @HostListener('window:beforeunload', ['$event'])
-  onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.anyDirty()) event.preventDefault();
-  }
 }

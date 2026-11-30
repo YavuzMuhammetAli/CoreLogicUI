@@ -355,10 +355,4 @@
   (confirmed)="discard()"
   (cancelled)="confirmDiscard.set(false)" />
 
-<app-confirm-dialog
-  [open]="leave.open()"
-  [title]="'screen.designer.leaveTitle' | t"
-  [message]="'screen.designer.leaveMessage' | t"
-  [confirmLabel]="'screen.designer.leaveConfirm' | t"
-  (confirmed)="leave.answer(true)"
-  (cancelled)="leave.answer(false)" />
+<app-leave-dialog [leave]="leave" message="screen.designer.leaveMessage" />

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnDestroy, OnInit, ViewChild, HostListener } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { LeaveConfirmation } from '../../utils/leave-confirmation';
 import { HasUnsavedChanges } from '../../guards/unsaved-changes.guard';
 import { Location } from '@angular/common';
@@ -59,6 +59,7 @@ import { FormLayout, ListLayout } from '../../utils/screen-layout/screen-layout.
 import { resolveListColumns } from '../../utils/screen-layout/list-layout.resolve';
 import { IconComponent } from '../shared/icon/icon.component';
 import { applyServerFieldErrors, serverFieldErrorsOf } from '../../utils/record-field/server-field-errors';
+import { LeaveDialogComponent } from '../shared/leave-dialog/leave-dialog.component';
 
 type DataRow = Record<string, unknown>;
 
@@ -132,7 +133,7 @@ const TAB_RENDER_STEP = 100;
 
 @Component({
     selector: 'app-model-detail',
-    imports: [
+    imports: [LeaveDialogComponent, 
     ReactiveFormsModule,
     RouterLink,
     ColumnVisibilityComponent,
@@ -150,20 +151,16 @@ const TAB_RENDER_STEP = 100;
 })
 export class ModelDetailComponent implements OnInit, OnDestroy, HasUnsavedChanges {
   /** "Leave without saving?" for unsavedChangesGuard and the browser's own unload prompt. */
-  readonly leave = new LeaveConfirmation();
+  readonly leave = new LeaveConfirmation(() => this.hasUnsavedChanges);
 
   private get hasUnsavedChanges(): boolean {
     return !!this.editForm?.dirty || this.totalStagedCount > 0;
   }
 
   canLeave(): boolean | Promise<boolean> {
-    return this.leave.ask(this.hasUnsavedChanges);
+    return this.leave.ask();
   }
 
-  @HostListener('window:beforeunload', ['$event'])
-  onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.hasUnsavedChanges) event.preventDefault();
-  }
 
   /** OnPush: to mark the view dirty when async data arrives (see markDirty). */
   private readonly cdr = inject(ChangeDetectorRef);
