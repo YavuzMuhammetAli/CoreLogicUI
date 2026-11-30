@@ -20,6 +20,35 @@ export interface ModelVersion {
   createdOn: string;
 }
 
+/**
+ * One compile error of a failed publish/rollback (backend CompileDiagnostic): compiler code, the model and
+ * column it belongs to (null when outside one), line in the merged source, compiler message.
+ */
+export interface CompileDiagnostic {
+  code: string;
+  model: string | null;
+  member: string | null;
+  line: number;
+  message: string;
+}
+
+/** Column-level difference between two model versions (GET /Published/versionDiff). */
+export interface ModelSchemaDiff {
+  modelName: string;
+  fromVersion: number;
+  /** null = compared against the current design */
+  toVersion: number | null;
+  added: string[];
+  removed: string[];
+  changed: { column: string; attribute: 'type' | 'required' | 'label'; from: string | null; to: string | null }[];
+}
+
+/** The compile errors a failed publish/rollback response carries in `data`; [] when there are none. */
+export function compileDiagnosticsOf(body: unknown): CompileDiagnostic[] {
+  const data = (body as { data?: unknown } | null | undefined)?.data;
+  return Array.isArray(data) ? data.filter(d => d && typeof d === 'object' && 'code' in d) as CompileDiagnostic[] : [];
+}
+
 export interface PublishedTableDto {
   tableName: string;
   description: string;
@@ -210,6 +239,13 @@ export class PublishedTableService {
     return this.http.get<ListResponseModel<ModelVersion>>(
       `${this.baseUrl}/versions`, { params }
     );
+  }
+
+  /** Column differences between version `fromVersion` and `toVersion` (omitted = the current design). */
+  versionDiff(modelName: string, fromVersion: number, toVersion?: number): Observable<DataResponseModel<ModelSchemaDiff>> {
+    let params = new HttpParams().set('modelName', modelName).set('fromVersion', fromVersion);
+    if (toVersion !== undefined) params = params.set('toVersion', toVersion);
+    return this.http.get<DataResponseModel<ModelSchemaDiff>>(`${this.baseUrl}/versionDiff`, { params });
   }
 
   /** Rolls the given model back to the requested version */

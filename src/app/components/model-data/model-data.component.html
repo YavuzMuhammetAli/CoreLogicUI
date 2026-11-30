@@ -390,6 +390,12 @@
                     <td>{{ v.namespace }}</td>
                     <td>{{ v.createdOn | date:'short' }}</td>
                     <td class="td-actions">
+                      <button class="btn btn-ghost btn-sm" type="button"
+                              [attr.aria-expanded]="versionDiffs()[v.version] !== undefined"
+                              (click)="toggleVersionDiff(v.version)">
+                        <app-icon name="compare_arrows" size="14" />
+                        {{ 'model.data.versionChanges' | t }}
+                      </button>
                       @if (v.status !== 1 && v.status !== 'Published') {
                         <button
                           class="btn btn-ghost btn-sm"
@@ -401,6 +407,37 @@
                       }
                     </td>
                   </tr>
+                  @if (versionDiffs()[v.version]; as diff) {
+                    <tr class="version-diff-row">
+                      <td colspan="5">
+                        @if (diff === 'loading') {
+                          <span class="spinner"></span>
+                        } @else if (diff === 'error') {
+                          <span class="td-muted">{{ 'model.data.versionDiffFailed' | t }}</span>
+                        } @else if (isDiff(diff)) {
+                          @if (diff.added.length === 0 && diff.removed.length === 0 && diff.changed.length === 0) {
+                            <span class="td-muted">{{ 'model.data.versionDiffNone' | t:{ version: v.version } }}</span>
+                          } @else {
+                            <p class="td-muted">{{ 'model.data.versionDiffIntro' | t:{ version: v.version } }}</p>
+                            <ul class="version-diff">
+                              @for (c of diff.added; track c) {
+                                <li><span class="badge badge-success">{{ 'model.data.diffAdded' | t }}</span> {{ c }}</li>
+                              }
+                              @for (c of diff.removed; track c) {
+                                <li><span class="badge badge-danger">{{ 'model.data.diffRemoved' | t }}</span> {{ c }}</li>
+                              }
+                              @for (c of diff.changed; track c.column + c.attribute) {
+                                <li>
+                                  <span class="badge badge-warn">{{ 'model.data.diffChanged' | t }}</span>
+                                  {{ c.column }} — {{ ('model.data.diffAttr.' + c.attribute) | t }}: {{ c.from ?? '—' }} → {{ c.to ?? '—' }}
+                                </li>
+                              }
+                            </ul>
+                          }
+                        }
+                      </td>
+                    </tr>
+                  }
                 }
               </tbody>
             </table>

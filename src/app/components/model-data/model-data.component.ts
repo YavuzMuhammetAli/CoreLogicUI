@@ -7,7 +7,8 @@ import { catchError, debounceTime, map } from 'rxjs/operators';
 import { PublishedModelService, PublishedModel, PublishedColumn, PagedData } from '../../services/published-model.service';
 import { PublishModelService } from '../../services/publish-model.service';
 import { PermissionService } from '../../services/permission.service';
-import { PublishedTableService, ModelVersion } from '../../services/published-table.service';
+import { PublishedTableService, ModelVersion, ModelSchemaDiff, compileDiagnosticsOf } from '../../services/published-table.service';
+import { NotificationService } from '../../services/notification.service';
 import { ModelColumnSettingService, ModelColumnSettingDto } from '../../services/model-column-setting.service';
 import { ColumnVisibilityComponent, ColumnVisibilityItem } from '../shared/column-visibility/column-visibility.component';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
@@ -53,6 +54,7 @@ export class ModelDataComponent implements OnInit {
   private readonly metadata = inject(RecordMetadataService);
 
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notification = inject(NotificationService);
 
   /** Do not fire a query on every keystroke while typing search and filter. */
   private static readonly QUERY_DEBOUNCE_MS = 300;
@@ -88,6 +90,8 @@ export class ModelDataComponent implements OnInit {
 
   // Version panel state
   versions = signal<ModelVersion[]>([]);
+  /** Opened "changes since this version" rows: version → diff, or 'loading' / 'error'. */
+  readonly versionDiffs = signal<Record<number, ModelSchemaDiff | 'loading' | 'error'>>({});
   showVersionPanel = signal(false);
 
   // One-shot retry flag for the "assembly not loaded" error
@@ -615,6 +619,25 @@ export class ModelDataComponent implements OnInit {
     });
   }
 
+  /** Shows/hides what changed between a version and the current design. */
+  toggleVersionDiff(version: number): void {
+    const open = this.versionDiffs();
+    if (open[version] !== undefined) {
+      const { [version]: _, ...rest } = open;
+      this.versionDiffs.set(rest);
+      return;
+    }
+    this.versionDiffs.set({ ...open, [version]: 'loading' });
+    this.publishedTableService.versionDiff(this.typeName, version).pipe(markDirty(this.cdr)).subscribe({
+      next: r => this.versionDiffs.update(m => ({ ...m, [version]: r.success && r.data ? r.data : 'error' })),
+      error: () => this.versionDiffs.update(m => ({ ...m, [version]: 'error' }))
+    });
+  }
+
+  isDiff(value: ModelSchemaDiff | 'loading' | 'error' | undefined): value is ModelSchemaDiff {
+    return typeof value === 'object' && value !== null;
+  }
+
   /** Open/close the version panel; load the data when opening */
   toggleVersionPanel(): void {
     this.showVersionPanel.update(v => !v);
@@ -647,11 +670,23 @@ export class ModelDataComponent implements OnInit {
       next: res => {
         this.isRollingBack = false;
         if (res.success) {
+          // The message says when the design differs from the restored version (next publish re-applies it).
+          this.notification.success(res.message);
+          this.versionDiffs.set({});
           this.loadRows();
           this.loadVersions();
+        } else {
+          this.notification.warn(res.message);
         }
       },
-      error: () => { this.isRollingBack = false; }
+      error: (err: { error?: unknown }) => {
+        this.isRollingBack = false;
+        const diagnostics = compileDiagnosticsOf(err?.error);
+        const message = (err?.error as { message?: string } | undefined)?.message;
+        this.notification.warn(diagnostics.length > 0
+          ? this.languageService.t('table.detail.compileFailed', { count: diagnostics.length })
+          : message ?? this.languageService.t('model.data.rollbackFailed'));
+      }
     });
   }
 }

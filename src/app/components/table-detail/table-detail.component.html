@@ -135,6 +135,16 @@
           [class.alert-danger]="!submitSuccess"
           [attr.role]="submitSuccess ? 'status' : 'alert'">
           {{ submitMessage }}
+          @if (compileDiagnostics.length > 0) {
+            <ul class="compile-errors">
+              @for (d of compileDiagnostics; track $index) {
+                <li>
+                  <strong>{{ d.model ?? ('table.detail.compileOutsideModel' | t) }}@if (d.member) { › {{ d.member }} }</strong>
+                  — {{ d.message }} <span class="td-muted">({{ d.code }})</span>
+                </li>
+              }
+            </ul>
+          }
         </div>
       }
     </div>

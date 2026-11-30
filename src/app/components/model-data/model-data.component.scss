@@ -151,3 +151,17 @@ tr.row-selected td {
     text-overflow: ellipsis;
   }
 }
+
+// "Changes since this version" row under a version in the history panel.
+.version-diff-row td {
+  background: var(--surface-warm);
+}
+
+.version-diff {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}

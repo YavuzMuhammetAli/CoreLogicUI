@@ -6,7 +6,8 @@ import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
 import { from, concatMap, switchMap, throwError, of, catchError } from 'rxjs';
 import {
-  AddMemberRequest, PublishedTableService, PublishedColumnSchema, PublishedTableRow, PublishedTableSchema
+  AddMemberRequest, PublishedTableService, PublishedColumnSchema, PublishedTableRow, PublishedTableSchema,
+  CompileDiagnostic, compileDiagnosticsOf
 } from '../../services/published-table.service';
 import { RecordMetadataService } from '../../services/record-metadata.service';
 import {
@@ -175,6 +176,8 @@ export class TableDetailComponent implements OnDestroy {
 
   // Feedback messages
   submitMessage: string | null = null;
+  /** Compile errors of the last failed publish, per model/column (shown under the message). */
+  compileDiagnostics: CompileDiagnostic[] = [];
   submitSuccess: boolean | null = null;
 
   // Per-step loading flags
@@ -1547,6 +1550,7 @@ export class TableDetailComponent implements OnDestroy {
 
     this.isPublishing = true;
     this.submitMessage = null;
+    this.compileDiagnostics = [];
     this.submitSuccess = null;
 
     const writeIcon$ = iconFor
@@ -1578,7 +1582,10 @@ export class TableDetailComponent implements OnDestroy {
       error: (err: { error?: { message?: string }; message?: string }) => {
         this.isPublishing = false;
         this.submitSuccess = false;
-        this.submitMessage = err?.error?.message ?? err?.message ?? this.languageService.t('table.detail.publishServerError');
+        this.compileDiagnostics = compileDiagnosticsOf(err?.error);
+        this.submitMessage = this.compileDiagnostics.length > 0
+          ? this.languageService.t('table.detail.compileFailed', { count: this.compileDiagnostics.length })
+          : err?.error?.message ?? err?.message ?? this.languageService.t('table.detail.publishServerError');
       }
     });
   }
