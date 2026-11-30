@@ -37,5 +37,7 @@ export function fieldErrorText(
       limit: formatFileSize(err.limitKb * 1024, lang)
     });
   }
+  // A rule the server rejected (applyServerFieldErrors): its text is already localised for the request.
+  if (typeof errors['server'] === 'string') return errors['server'];
   return null;
 }

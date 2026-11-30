@@ -4,6 +4,7 @@ import { Observable, Subject, shareReplay, tap } from 'rxjs';
 import { ResponseModel } from '../models/responseModel';
 import { ListResponseModel } from '../models/responseModelList';
 import { DataResponseModel } from '../models/dataResponseModel';
+import { ServerFieldError } from '../utils/record-field/server-field-errors';
 import { environment } from '../../environments/environment';
 import { SKIP_FORBIDDEN_REDIRECT } from '../interceptors/error.interceptor';
 import { AuthService } from './auth.service';
@@ -87,6 +88,8 @@ export interface TreeSaveResult {
   savedIds: Record<string, number>;
   /** clientId → validation error message */
   errors: Record<string, string>;
+  /** clientId → the same errors per field (schema rules), for marking form controls */
+  fieldErrors?: Record<string, ServerFieldError[]>;
 }
 
 /**

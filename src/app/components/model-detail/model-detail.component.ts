@@ -58,6 +58,7 @@ import { mustStayVisible } from '../../utils/record-field/column-required';
 import { FormLayout, ListLayout } from '../../utils/screen-layout/screen-layout.model';
 import { resolveListColumns } from '../../utils/screen-layout/list-layout.resolve';
 import { IconComponent } from '../shared/icon/icon.component';
+import { applyServerFieldErrors, serverFieldErrorsOf } from '../../utils/record-field/server-field-errors';
 
 type DataRow = Record<string, unknown>;
 
@@ -824,6 +825,9 @@ export class ModelDetailComponent implements OnInit, OnDestroy, HasUnsavedChange
           this.editMsg = this.conflict
             ? null
             : e?.error?.message ?? e?.message ?? this.languageService.t('model.detail.updateFailed');
+          // Rule violations the server found: shown on the fields themselves, first one revealed.
+          if (applyServerFieldErrors(this.editForm, serverFieldErrorsOf(err)) > 0)
+            this.recordLayout?.revealFirstInvalid();
         }
       });
     }
@@ -1523,6 +1527,11 @@ export class ModelDetailComponent implements OnInit, OnDestroy, HasUnsavedChange
       // record's own "updated" message (set in submitEdit) must not be overwritten.
       if (tree) this.editMsg = tree.message;
       else if (!allOk) this.editMsg = errors[0] ?? this.editMsg;
+
+      // The root record's rule violations go onto its own fields.
+      const rootFieldErrors = tree?.data?.fieldErrors?.[String(rootNode.localId)] ?? [];
+      if (applyServerFieldErrors(this.editForm, rootFieldErrors) > 0)
+        this.recordLayout?.revealFirstInvalid();
 
       // The root's real ID came from the server → switch to in-place edit mode.
       if (tree?.ok) {
