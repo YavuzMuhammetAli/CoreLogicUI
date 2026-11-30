@@ -277,8 +277,12 @@ export class PublishedModelService {
   }
 
   /** Updates a record */
-  update(typeName: string, jsonData: Record<string, unknown>): Observable<ResponseModel> {
-    return this.http.post<ResponseModel>(`${this.baseUrl}/update`, { typeName, jsonData });
+  /**
+   * Updates a record. `data` = its new lastModifiedOn. With `LastModifiedOn` in jsonData (the version the
+   * screen loaded) the server answers 409 if someone changed the record in the meantime.
+   */
+  update(typeName: string, jsonData: Record<string, unknown>): Observable<DataResponseModel<string | null>> {
+    return this.http.post<DataResponseModel<string | null>>(`${this.baseUrl}/update`, { typeName, jsonData });
   }
 
   /** Deletes a record */

@@ -176,6 +176,8 @@ export const MODEL_I18N: Translations = {
   'model.detail.recordLoadFailed': { tr: 'Kayıt yüklenemedi.', en: 'Record could not be loaded.' },
   'model.detail.createFailed': { tr: 'Kayıt oluşturulamadı.', en: 'Record could not be created.' },
   'model.detail.updateFailed': { tr: 'Güncelleme başarısız.', en: 'Update failed.' },
+  'model.detail.conflict': { tr: 'Bu kayıt siz düzenlerken başka biri tarafından değiştirildi; kaydetmediniz. Değişikliklerinizi not alın ve kaydı yeniden yükleyin.', en: 'Someone else changed this record while you were editing it; your changes were not saved. Note them and reload the record.' },
+  'model.detail.conflictReload': { tr: 'Kaydı yeniden yükle', en: 'Reload record' },
   'model.detail.deleteConfirmTitle': { tr: 'Kaydı sil', en: 'Delete record' },
   'model.detail.deleteConfirm': { tr: 'ID:{id} kaydını silmek istediğinize emin misiniz?', en: 'Are you sure you want to delete record ID:{id}?' },
   'model.detail.recordsFetchFailed': { tr: 'Kayıtlar alınamadı.', en: 'Records could not be retrieved.' },

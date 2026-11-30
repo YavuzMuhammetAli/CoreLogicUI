@@ -786,15 +786,23 @@ export class ModelDetailComponent implements OnInit, OnDestroy, HasUnsavedChange
         return;
       }
 
-      // Update the existing record — stay on the page, show a success message
-      const jsonData: DataRow = { ...sanitizePayload(this.parentColumns, this.editForm.getRawValue()), ID: this.recordId };
+      // Update the existing record — stay on the page, show a success message. The version the screen loaded
+      // goes along: if someone else saved in the meantime the server refuses with 409 (no silent overwrite).
+      const version = this.record?.['lastModifiedOn'];
+      const jsonData: DataRow = {
+        ...sanitizePayload(this.parentColumns, this.editForm.getRawValue()),
+        ID: this.recordId,
+        ...(version ? { LastModifiedOn: version } : {})
+      };
+      this.conflict = false;
       this.publishedModel.update(this.typeName, jsonData).pipe(markDirty(this.cdr)).subscribe({
         next: res => {
           this.editOk = res.success;
           this.editMsg = res.message;
           if (res.success) {
-            // Optimistically update the record, stay on the page
-            this.record = { ...this.record, ...jsonData };
+            // Optimistically update the record, stay on the page; keep the server's new version for the next save
+            const { LastModifiedOn: _sent, ...values } = jsonData;
+            this.record = { ...this.record, ...values, ...(res.data ? { lastModifiedOn: res.data } : {}) };
           }
           // If there are pending child records the same "Kaydet" (Save) sends them too. The root already exists:
           // it is passed via existingRootId, so the main record is NOT CREATED A SECOND TIME.
@@ -810,11 +818,26 @@ export class ModelDetailComponent implements OnInit, OnDestroy, HasUnsavedChange
           this.editLoading = false;
           this.pendingStart = null;
           this.editOk = false;
-          const e = err as { error?: { message?: string }; message?: string };
-          this.editMsg = e?.error?.message ?? e?.message ?? this.languageService.t('model.detail.updateFailed');
+          const e = err as { status?: number; error?: { message?: string }; message?: string };
+          // 409: changed by someone else — the band offers a reload instead of a plain error.
+          this.conflict = e?.status === 409;
+          this.editMsg = this.conflict
+            ? null
+            : e?.error?.message ?? e?.message ?? this.languageService.t('model.detail.updateFailed');
         }
       });
     }
+  }
+
+  /** The last save was refused because someone else changed the record (HTTP 409). */
+  conflict = false;
+
+  /** Discards the local edits and loads the record as it is now (the conflict band's action). */
+  reloadAfterConflict(): void {
+    this.conflict = false;
+    this.editMsg = null;
+    this.editForm?.markAsPristine();
+    this.loadAll();
   }
 
   /**
