@@ -4,6 +4,7 @@ import { NavigationEnd, RouterOutlet, RouterLink, RouterLinkActive } from '@angu
 import { filter, tap } from 'rxjs/operators';
 import { startVisiblePoll, VisiblePoll } from '../../utils/visible-poll';
 import { isPlatformBrowser } from '@angular/common';
+import { AnnouncementBannerComponent } from '../shared/announcement-banner/announcement-banner.component';
 import { AuthService } from '../../services/auth.service';
 import { Router } from '@angular/router';
 import { PermissionService } from '../../services/permission.service';
@@ -30,7 +31,7 @@ import { resolveNav } from '../../utils/nav-layout/nav-layout.resolve';
 
 @Component({
     selector: 'app-layout',
-    imports: [
+    imports: [AnnouncementBannerComponent, 
         RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, NotificationBellComponent, IconComponent, ModelIconComponent,
         SidebarNavComponent
     ],

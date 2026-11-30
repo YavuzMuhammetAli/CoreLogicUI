@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.announcement {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.announcement + .announcement {
+  margin-top: var(--space-2);
+}
+
+.announcement__icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.announcement__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.announcement__close {
+  flex-shrink: 0;
+  padding: 0 var(--space-2);
+}

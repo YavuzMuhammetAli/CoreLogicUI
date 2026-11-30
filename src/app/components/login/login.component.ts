@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { AnnouncementBannerComponent } from '../shared/announcement-banner/announcement-banner.component';
 import { PermissionService } from '../../services/permission.service';
 import { LanguageService } from '../../services/language.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
@@ -11,7 +12,7 @@ import { IconComponent } from '../shared/icon/icon.component';
 
 @Component({
     selector: 'app-login',
-    imports: [ReactiveFormsModule, RouterLink, TranslatePipe, IconComponent],
+    imports: [ReactiveFormsModule, RouterLink, TranslatePipe, IconComponent, AnnouncementBannerComponent],
     templateUrl: './login.component.html',
     styleUrls: ['./login.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush

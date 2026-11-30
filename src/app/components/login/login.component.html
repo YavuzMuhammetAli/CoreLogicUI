@@ -7,6 +7,8 @@
       <p class="login-subtitle">{{ 'login.subtitle' | t }}</p>
     </div>
 
+    <app-announcement-banner class="login-announcements" mode="login" />
+
     @if (sessionExpired) {
       <div class="alert alert-danger" role="alert" style="margin-bottom: var(--space-4)">
         {{ 'login.sessionExpired' | t }}

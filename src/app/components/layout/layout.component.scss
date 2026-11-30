@@ -400,3 +400,9 @@
     padding: var(--space-4);
   }
 }
+
+// Platform announcements sit above the page, with the same side margins as the notification banners.
+.shell-announcements:not(:empty) {
+  margin: var(--space-3) var(--space-4) 0;
+  flex-shrink: 0;
+}

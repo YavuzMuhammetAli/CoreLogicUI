@@ -1,0 +1,18 @@
+@for (a of visible(); track a.id) {
+  <div class="alert announcement {{ tone(a.severity).alert }}" [attr.role]="a.severity === 'Info' ? 'status' : 'alert'">
+    <app-icon class="announcement__icon" [name]="tone(a.severity).icon" size="18" />
+    <div class="announcement__text">
+      <strong>{{ a.title }}</strong>
+      @if (a.body) {
+        <span>{{ a.body }}</span>
+      }
+    </div>
+    <button
+      class="btn btn-ghost btn-sm announcement__close"
+      type="button"
+      (click)="dismiss(a.id)"
+      [attr.aria-label]="'announcement.dismiss' | t">
+      <app-icon name="close" size="16" />
+    </button>
+  </div>
+}

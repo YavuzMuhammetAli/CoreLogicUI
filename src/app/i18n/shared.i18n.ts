@@ -6,6 +6,7 @@ import { Translations } from './translations.model';
  * (save, cancel, delete etc.) are not redefined here.
  */
 export const SHARED_I18N: Translations = {
+  'announcement.dismiss': { tr: 'Duyuruyu kapat', en: 'Dismiss announcement' },
   // column-visibility.component.html/.ts
   'shared.columnVisibility.toggleLabel': { tr: 'Kolonları yönet', en: 'Manage columns' },
   'shared.columnVisibility.buttonLabel': { tr: 'Kolonlar', en: 'Columns' },

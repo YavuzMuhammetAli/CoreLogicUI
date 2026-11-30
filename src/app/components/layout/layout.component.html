@@ -330,6 +330,9 @@
       </div>
     </header>
 
+    <!-- Platform announcements (Console → Announcements); closable per user -->
+    <app-announcement-banner class="shell-announcements" mode="shell" />
+
     <!-- Permission warning banner — visible after a guard redirect -->
     @for (notification of notificationService.items(); track notification.id) {
       <div

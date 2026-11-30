@@ -82,3 +82,8 @@
     margin-top: 0;
   }
 }
+
+// Platform notices (maintenance/incident) above the form; no gap when there are none.
+.login-announcements:not(:empty) {
+  margin-bottom: var(--space-4);
+}
