@@ -23,6 +23,7 @@ import { ModelIconComponent } from '../shared/model-icon/model-icon.component';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { DesignSettings, DesignSettingsDialogComponent } from '../shared/design-settings-dialog/design-settings-dialog.component';
 import { roleNames } from '../shared/role-picker/role-picker.component';
+import { settle } from '../../utils/api-result';
 
 type Tab = 'screens' | 'navigation';
 
@@ -268,12 +269,7 @@ export class DesignHubComponent {
   }
 
   private async call<T>(request: Observable<T & { success: boolean; message: string }>): Promise<(T & { success: boolean; message: string }) | null> {
-    let res: (T & { success: boolean; message: string }) | null;
-    try {
-      res = await firstValueFrom(request);
-    } catch (e) {
-      res = ((e as HttpErrorResponse)?.error ?? null) as (T & { success: boolean; message: string }) | null;
-    }
+    const res = await settle(request);
     if (!res?.success) this.notification.warn(res?.message || this.languageService.t('design.hub.saveFailed'));
     return res;
   }

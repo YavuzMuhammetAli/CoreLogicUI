@@ -41,6 +41,7 @@ import { IconComponent } from '../shared/icon/icon.component';
 import { IssuePanelItem, IssuesPanelComponent } from '../shared/issues-panel/issues-panel.component';
 import { LeaveConfirmation } from '../../utils/leave-confirmation';
 import { LeaveDialogComponent } from '../shared/leave-dialog/leave-dialog.component';
+import { settle } from '../../utils/api-result';
 
 const EMPTY_FORM: FormLayout = { schemaVersion: 1, tabs: [], hiddenColumns: [] };
 const EMPTY_LIST: ListLayout = { schemaVersion: 1, columns: [] };
@@ -415,12 +416,7 @@ export class ScreenDesignerComponent implements HasUnsavedChanges {
   }
 
   private async call<T>(request: Observable<DataResponseModel<T>>): Promise<DataResponseModel<T> | null> {
-    let res: DataResponseModel<T> | null;
-    try {
-      res = await firstValueFrom(request);
-    } catch (e) {
-      res = ((e as HttpErrorResponse)?.error ?? null) as DataResponseModel<T> | null;
-    }
+    const res = await settle(request);
     if (!res?.success) this.notification.warn(res?.message || this.languageService.t('screen.designer.saveFailed'));
     return res;
   }
@@ -511,10 +507,10 @@ export class ScreenDesignerComponent implements HasUnsavedChanges {
     const view = this.view();
     this.busy.set('reset');
     try {
-      const res = await firstValueFrom(this.screenLayouts.reset({
+      const res = await settle(this.screenLayouts.reset({
         layoutId: this.selectedSignal(view)(), typeName: this.typeName(), viewType: view,
         expectedLastModifiedOn: this.storeOf(view).lastModifiedOn()
-      })).catch((err: HttpErrorResponse) => err.error as DataResponseModel<unknown> | null);
+      }));
       if (!res?.success) {
         this.notification.warn(res?.message ?? this.languageService.t('screen.designer.saveFailed'));
         return;
@@ -575,12 +571,7 @@ export class ScreenDesignerComponent implements HasUnsavedChanges {
    * saved the same draft) the banner opens — the user reloads and redoes their change.
    */
   private async write(request: ReturnType<ScreenLayoutService['saveDraft']>): Promise<SaveOutcome> {
-    let res: DataResponseModel<ScreenLayoutSaveResultDto> | null;
-    try {
-      res = await firstValueFrom(request);
-    } catch (e) {
-      res = ((e as HttpErrorResponse)?.error ?? null) as DataResponseModel<ScreenLayoutSaveResultDto> | null;
-    }
+    const res = await settle(request);
     if (res?.success && res.data) return { ok: true, data: res.data, message: res.message };
     if (res?.data?.conflict) this.conflict.set(true);
     this.notification.warn(res?.message || this.languageService.t('screen.designer.saveFailed'));

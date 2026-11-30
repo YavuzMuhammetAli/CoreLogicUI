@@ -4,7 +4,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Observable, firstValueFrom, forkJoin, of } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { NavigationLayoutService } from '../../services/navigation-layout.service';
 import { PublishedModel, PublishedModelService } from '../../services/published-model.service';
@@ -45,6 +45,7 @@ import { SidebarNavComponent } from '../layout/sidebar-nav/sidebar-nav.component
 import { IssuePanelItem, IssuesPanelComponent } from '../shared/issues-panel/issues-panel.component';
 import { LeaveConfirmation } from '../../utils/leave-confirmation';
 import { LeaveDialogComponent } from '../shared/leave-dialog/leave-dialog.component';
+import { settle } from '../../utils/api-result';
 
 /** A row drawn in the tree: folder header, link, or the drop zone at the end of a folder. */
 type TreeRow =
@@ -643,12 +644,7 @@ export class NavDesignerComponent implements HasUnsavedChanges {
 
   private async write(request: Observable<{ success: boolean; message: string; data: NavigationLayoutSaveResultDto }>):
     Promise<{ data: NavigationLayoutSaveResultDto; message: string } | null> {
-    let res: { success: boolean; message: string; data: NavigationLayoutSaveResultDto } | null;
-    try {
-      res = await firstValueFrom(request);
-    } catch (e) {
-      res = ((e as HttpErrorResponse)?.error ?? null) as typeof res;
-    }
+    const res = await settle(request);
     if (res?.success && res.data) return { data: res.data, message: res.message };
     if (res?.data?.conflict) this.conflict.set(true);
     this.notification.warn(res?.message || this.languageService.t('design.hub.saveFailed'));
@@ -670,15 +666,10 @@ export class NavDesignerComponent implements HasUnsavedChanges {
     if (!detail || this.busy()) return;
     this.busy.set('meta');
     try {
-      let res: { success: boolean; message: string; data: NavigationLayoutDetailDto | null } | null;
-      try {
-        res = await firstValueFrom(this.navigationLayouts.updateMeta({
+      const res = await settle(this.navigationLayouts.updateMeta({
           id: detail.id, name: settings.name, roleIds: settings.roleIds,
           isDefault: this.metaDefault(), isEnabled: this.metaEnabled()
-        })) as typeof res;
-      } catch (e) {
-        res = ((e as HttpErrorResponse)?.error ?? null) as typeof res;
-      }
+        }));
       if (!res?.success || !res.data) {
         this.notification.warn(res?.message || this.languageService.t('design.hub.saveFailed'));
         return;
