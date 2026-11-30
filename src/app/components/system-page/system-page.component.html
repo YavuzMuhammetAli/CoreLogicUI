@@ -1,0 +1,23 @@
+<div class="page-header">
+  <span class="eyebrow">{{ ('system.' + kind() + '.eyebrow') | t }}</span>
+</div>
+
+<section class="panel" aria-labelledby="system-title">
+  <div class="panel-body">
+    <div class="empty-state">
+      <app-icon class="empty-icon" [name]="icon()" size="40" />
+      <h3 id="system-title">{{ ('system.' + kind() + '.title') | t }}</h3>
+      <p>{{ ('system.' + kind() + '.message') | t }}</p>
+      <div class="cluster system-actions">
+        @if (kind() === 'update' || kind() === 'error') {
+          <button class="btn btn-primary" type="button" (click)="reload()">
+            <app-icon name="refresh" size="16" />{{ 'system.reload' | t }}
+          </button>
+        }
+        <a class="btn" [class.btn-primary]="kind() !== 'update' && kind() !== 'error'" [class.btn-secondary]="kind() === 'update' || kind() === 'error'" routerLink="/">
+          <app-icon name="home" size="16" />{{ 'system.home' | t }}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

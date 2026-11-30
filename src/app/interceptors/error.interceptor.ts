@@ -73,7 +73,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       // Auxiliary requests (SKIP_FORBIDDEN_REDIRECT) don't redirect — see the token description.
       if (err.status === 403 && !req.context.get(SKIP_FORBIDDEN_REDIRECT)) {
         // Redirect the user to a safe page (the models they can access)
-        router.navigate(['/models']);
+        // The session is valid: say why instead of silently jumping to /models.
+        router.navigate(['/forbidden']);
       }
 
       return throwError(() => err);

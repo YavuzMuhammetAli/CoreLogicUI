@@ -16,6 +16,7 @@ export const adminGuard: CanActivateFn = (): Observable<boolean | UrlTree> => {
   const router = inject(Router);
 
   return permissions.ensureLoaded().pipe(
-    map(() => permissions.isAdmin() ? true : router.createUrlTree(['/login']))
+    // A signed-in non-admin is NOT sent to /login (that looked like being logged out): /forbidden says why.
+    map(() => permissions.isAdmin() ? true : router.createUrlTree(['/forbidden']))
   );
 };

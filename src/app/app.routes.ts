@@ -325,10 +325,33 @@ export const routes: Routes = [
         path: 'dashboard/:id',
         loadComponent: () =>
           import('./components/dashboard/dashboard.component').then(m => m.DashboardComponent)
+      },
+
+      // System states of a signed-in user. Unknown addresses inside the shell show "not found" instead of
+      // sending the user to the login form (which looked like being logged out); a signed-out user still
+      // reaches /login through the shell's authGuard.
+      {
+        path: 'forbidden',
+        data: { kind: 'forbidden' },
+        loadComponent: () =>
+          import('./components/system-page/system-page.component').then(m => m.SystemPageComponent)
+      },
+      {
+        path: 'error',
+        data: { kind: 'error' },
+        loadComponent: () =>
+          import('./components/system-page/system-page.component').then(m => m.SystemPageComponent)
+      },
+      {
+        path: '**',
+        data: { kind: 'not-found' },
+        loadComponent: () =>
+          import('./components/system-page/system-page.component').then(m => m.SystemPageComponent)
       }
     ]
   },
 
-  // Unknown paths redirect to login
+  // Unreachable in practice: the shell's own '**' child catches unknown paths (signed-out users are sent to
+  // login by its authGuard). Kept as a safety net.
   { path: '**', redirectTo: 'login' }
 ];

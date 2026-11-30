@@ -47,9 +47,9 @@ describe('errorInterceptor', () => {
     expect(errored).withContext('hata zinciri devam etmeli').toBeTrue();
   }
 
-  it('403: redirects to /models on an unmarked request', () => {
+  it('403: shows the forbidden page on an unmarked request', () => {
     failWith(403);
-    expect(router.navigate).toHaveBeenCalledWith(['/models']);
+    expect(router.navigate).toHaveBeenCalledWith(['/forbidden']);
   });
 
   it('403: does not redirect on a request marked SKIP_FORBIDDEN_REDIRECT', () => {

@@ -80,9 +80,9 @@ describe('route guards', () => {
       expect(permissions.ensureLoaded).toHaveBeenCalled();
     });
 
-    it('/login if not admin', async () => {
+    it('/forbidden if signed in but not admin', async () => {
       permissions.isAdmin.and.returnValue(false);
-      expect(serialized(await run(adminGuard))).toBe('/login');
+      expect(serialized(await run(adminGuard))).toBe('/forbidden');
     });
   });
 

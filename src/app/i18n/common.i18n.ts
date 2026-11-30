@@ -5,6 +5,20 @@ import { Translations } from './translations.model';
  * Screen-specific translation files do not redefine these keys; they use them directly.
  */
 export const COMMON_I18N: Translations = {
+  'system.forbidden.eyebrow': { tr: 'Erişim yok', en: 'No access' },
+  'system.forbidden.title': { tr: 'Bu sayfayı görme yetkiniz yok', en: 'You do not have access to this page' },
+  'system.forbidden.message': { tr: 'Oturumunuz açık; bu işlem için gereken izin hesabınızda tanımlı değil. Gerekiyorsa yöneticinizden izin isteyin.', en: 'You are still signed in; your account does not have the permission this requires. Ask your administrator if you need it.' },
+  'system.not-found.eyebrow': { tr: 'Sayfa bulunamadı', en: 'Page not found' },
+  'system.not-found.title': { tr: 'Aradığınız sayfa yok', en: 'This page does not exist' },
+  'system.not-found.message': { tr: 'Adres yanlış yazılmış ya da sayfa kaldırılmış olabilir.', en: 'The address may be mistyped or the page may have been removed.' },
+  'system.error.eyebrow': { tr: 'Hata', en: 'Error' },
+  'system.error.title': { tr: 'Beklenmeyen bir hata oluştu', en: 'Something went wrong' },
+  'system.error.message': { tr: 'Sayfayı yenileyip tekrar deneyin. Sorun sürerse yöneticinize başvurun.', en: 'Reload the page and try again. If it keeps happening, contact your administrator.' },
+  'system.update.eyebrow': { tr: 'Yeni sürüm', en: 'New version' },
+  'system.update.title': { tr: 'Uygulamanın yeni bir sürümü yayınlandı', en: 'A new version of the app was released' },
+  'system.update.message': { tr: 'Açık sayfa eski sürüme ait. Devam etmek için sayfayı yenileyin.', en: 'The open page belongs to the old version. Reload to continue.' },
+  'system.reload': { tr: 'Sayfayı yenile', en: 'Reload page' },
+  'system.home': { tr: 'Ana sayfa', en: 'Home' },
   'common.save': { tr: 'Kaydet', en: 'Save' },
   'common.cancel': { tr: 'Vazgeç', en: 'Cancel' },
   'common.delete': { tr: 'Sil', en: 'Delete' },

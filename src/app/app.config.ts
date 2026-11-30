@@ -5,7 +5,8 @@ import {
   provideAppInitializer,
   provideZoneChangeDetection
 } from '@angular/core';
-import { provideRouter, withEnabledBlockingInitialNavigation } from '@angular/router';
+import { provideRouter, withEnabledBlockingInitialNavigation, withNavigationErrorHandler } from '@angular/router';
+import { navigationErrorHandler } from './utils/navigation-error';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { firstValueFrom, of, switchMap } from 'rxjs';
@@ -60,7 +61,9 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     // withEnabledBlockingInitialNavigation: navigation does not start until APP_INITIALIZER
     // (permission load) completes; guards run once the signal is filled → no login flash.
-    provideRouter(routes, withEnabledBlockingInitialNavigation()),
+    // A lazy chunk of the previous build that no longer exists after a deploy fails the navigation silently:
+    // it is turned into the "new version, reload" page (navigationErrorHandler).
+    provideRouter(routes, withEnabledBlockingInitialNavigation(), withNavigationErrorHandler(navigationErrorHandler)),
     provideHttpClient(withInterceptors([languageInterceptor, errorInterceptor])),
 
     // Guard race condition fix: load permissions before the router activates
