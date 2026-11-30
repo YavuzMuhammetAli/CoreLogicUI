@@ -124,6 +124,9 @@ CoreLogicUI-master/
         │       ├── column-visibility/      # Admin-managed model kolon görünürlüğü (liste/detay/alt-model sekmeleri)
         │       ├── apex-chart/             # ApexCharts'ın ince sarmalayıcısı. apexcharts 4.7.0'da sabit: 5.1+ ve ng-apexcharts 1.17.1+ ticari lisans ister, YÜKSELTME
         │       ├── confirm-dialog/         # Onay diyaloğu — native confirm() YERİNE her zaman bu kullanılır
+        │       ├── pager/                  # <app-pager> — sayfa numarası düğmeleri (pageWindow); sayaç ve sayfa boyutu ekranda kalır
+        │       ├── issues-panel/           # <app-issues-panel> — ekran ve navigasyon tasarımcısının sorun paneli (akışınki ayrı)
+        │       ├── announcement-banner/    # Platform duyuruları — kabukta (kapatılabilir, kullanıcı başına) ve girişte (bakım/olay)
         │       ├── role-picker/            # Rol seçici çipler (tasarımın atanacağı roller) + roleNames()
         │       ├── design-settings-dialog/ # Tasarım ayarları (ad + roller, ek seçenekler ng-content) — ekran varyantı ve navigasyon ortak
         │       ├── record-field/           # Kayıt formunun TEK alanı (etiket süsleri, tipe göre kontrol, dosya, hata) — kayıt sayfası, pop-up ve tasarımcı ortak
@@ -137,7 +140,7 @@ CoreLogicUI-master/
         │       ├── entity-graph/           # Entity ilişki grafiği (inline SVG; geometri entity-graph.layout.ts'te, saf + test edilebilir)
         │       ├── workflow-canvas/        # Akış tuvali — HTML düğüm + SVG dik açılı kenar, kamera, sürükle/bağla/lasso,
         │       │                           #   klavye, sağ tık menüsü, `overlay` girdisi (simülasyon / süreç / sürüm farkı)
-        │       ├── task-decision-form/     # Görev karar formu (ek alanlar + açıklama + Onayla/Reddet, ara onay diyaloğu YOK) — görev detayı; şema yardımcıları task-form.util.ts
+        │       ├── task-decision-form/     # Görev karar formu (ek alanlar + açıklama + Onayla/Reddet, ara onay diyaloğu YOK) — alanlar app-record-field ile; şema yardımcıları task-form.util.ts
         │       ├── task-action-dialog/     # Kayıt ekranındaki adım butonunun diyaloğu (ek karar alanları / red açıklaması)
         │       ├── workflow-view-dialog/   # "Akışı görüntüle" — yalnız ilerlenen yol + düğüm ipucu (kim onayladı / bekliyor)
         │       └── notification-bell/      # Topbar zili — okunmamış rozeti (30 sn poll) + bildirim listesi (/UserNotification)
@@ -172,7 +175,8 @@ CoreLogicUI-master/
         │   ├── navigation-layout.service.ts     # /NavigationLayout — kenar çubuğu tasarımı (my yardımcı istek; list/get/create/saveDraft/publish/updateMeta/reorder/delete admin)
         │   ├── workflow-task.service.ts         # /WorkflowTask + /WorkflowInstance — görevler, süreçler (list sayfalı),
         │   │                                    #   rollback, skipStep, cancel, verifyChain
-        │   ├── notification.service.ts          # Global toast/uyarı bildirimleri (guard'lar dahil)
+        │   ├── notification.service.ts          # Global uyarı bildirimleri — kuyruk (en fazla 3, her biri 5 sn), aynı mesaj üst üste binmez
+        │   ├── announcement.service.ts          # /Announcement — platform duyuruları (active: kabuk, public: giriş sayfası; yardımcı istek)
         │   └── user-notification.service.ts     # /UserNotification — kalıcı uygulama içi bildirimler (zil); toast DEĞİL
         ├── utils/
         │   ├── change-detection.ts              # markDirty(cdr) — OnPush'ta asenkron veri sonrası CD tetikler
@@ -186,9 +190,12 @@ CoreLogicUI-master/
         │   ├── record-file.ts                   # FileRef (sunucudaki dosya/resim kolonu: boyut + imzalı url) yardımcıları (spec'li)
         │   ├── visible-poll.ts                  # Sekme görünürken yoklama + hatada geri çekilme (zil, görev rozeti; spec'li)
         │   ├── outside-pointer.ts               # closeOnOutsidePointer — dışarı dokununca kapat, dinleyici yalnız AÇIKKEN bağlı (spec'li)
+        │   ├── leave-confirmation.ts            # LeaveConfirmation — unsavedChangesGuard'ın "kaydetmeden çık?" durumu (ask/answer/skipNext, spec'li)
+        │   ├── navigation-error.ts              # Eski sürümün parçası yüklenemezse "yeni sürüm" sayfası (withNavigationErrorHandler)
         │   ├── report-column-label.ts           # Saf: rapor oluşturucu önizlemesinin kolon başlığı (çalışan raporda başlık sunucudan, spec'li)
         │   ├── design-history.ts                # Geri al/yinele geçmişi (generic, 600 ms birleştirme) — akış ve ekran tasarımcısı ortak
-        │   ├── record-field/                    # isColumnRequired/mustStayVisible (zorunluluğun tek karar noktası), alan hata metni
+        │   ├── record-field/                    # isColumnRequired/mustStayVisible (zorunluluğun tek karar noktası), alan hata metni,
+        │   │                                    #   server-field-errors (sunucunun alan hatalarını kontrollere yazar)
         │   ├── nav-layout/                      # Navigasyon tasarımı çekirdeği, SAF + spec'li: belge tipleri, backend'le ORTAK doğrulama
         │   │                                    #   (nav-layout.vectors.json — sorunlar + normalize çıktı), komutlar, bırakma hesabı, tohum, çözümleme
         │   ├── screen-layout/                   # Ekran tasarımı çekirdeği, SAF + spec'li: belge tipleri, backend'le ORTAK doğrulama
@@ -259,12 +266,12 @@ CoreLogicUI-master/
   /models                   → ModelListComponent
   /models/deleted           → DeletedModelsComponent         (adminGuard) ⚠️ "deleted" sabit seg. ":typeName"'den önce
   /models/:typeName         → ModelDataComponent             (modelPermissionGuard('read'))
-  /models/:typeName/new     → ModelDetailComponent           (modelPermissionGuard('create'), data.mode='new')
-  /models/:typeName/:id     → ModelDetailComponent           (modelPermissionGuard('read'))
+  /models/:typeName/new     → ModelDetailComponent           (modelPermissionGuard('create'), data.mode='new', canDeactivate)
+  /models/:typeName/:id     → ModelDetailComponent           (modelPermissionGuard('read'), canDeactivate)
   /build                    → FormBuildComponent             (adminGuard — model şema listesi)
-  /build/new                → TableDetailComponent           (adminGuard, data.mode='new' — yeni şema oluştur)
+  /build/new                → TableDetailComponent           (adminGuard, data.mode='new' — yeni şema oluştur, canDeactivate)
   /build/:typeName/screen   → ScreenDesignerComponent        (adminGuard, canDeactivate: unsavedChangesGuard; ?view=list&layout=ID)
-  /build/:typeName          → TableDetailComponent           (adminGuard — mevcut şemayı düzenle)
+  /build/:typeName          → TableDetailComponent           (adminGuard — mevcut şemayı düzenle, canDeactivate)
   /design                   → DesignHubComponent             (adminGuard; ?tab=nav)
   /design/navigation/:id    → NavDesignerComponent           (adminGuard, canDeactivate: unsavedChangesGuard)
   /drafts                   → DraftModelsComponent           (adminGuard)
@@ -288,8 +295,9 @@ CoreLogicUI-master/
   /reports/deleted          → DeletedReportsComponent          (adminGuard) ⚠️ "deleted" sabit seg. ":id"'den önce
   /reports/:id              → ReportViewerComponent
   /dashboard                → DashboardListComponent
-  /dashboard/new            → DashboardBuildComponent
+  /dashboard/new            → DashboardBuildComponent          (canDeactivate)
   /dashboard/deleted        → DeletedDashboardsComponent       (adminGuard) ⚠️ "deleted" sabit seg. ":id"'den önce
+  /dashboard/:id/edit       → DashboardBuildComponent          (oluşturan ya da admin; sunucuda denetlenir, canDeactivate)
   /dashboard/:id            → DashboardComponent
   /tasks                    → MyTasksComponent                 (authGuard yeterli — Görevlerim)
   /tasks/:id                → TaskDetailComponent              (görev ataması/okuma izni sunucuda denetlenir)
@@ -300,8 +308,13 @@ CoreLogicUI-master/
   /workflows/instances/:id  → WorkflowInstanceComponent        (guard YOK — erişim sunucuda IWorkflowAccessPolicy)
   /workflows/versions/:code → WorkflowVersionsComponent        (adminGuard)
   /workflows/:id/edit       → WorkflowBuildComponent           (adminGuard, canDeactivate: unsavedChangesGuard)
-**                          → redirect → /login
+  /forbidden                → SystemPageComponent             (403 — adminGuard ve errorInterceptor buraya yollar)
+  /error                    → SystemPageComponent             (beklenmeyen hata / ?kind=update yeni sürüm)
+  **                        → SystemPageComponent             (404 — oturum açıkken; layout içinde)
 ```
+
+`canDeactivate` = `unsavedChangesGuard`: kullanıcı/rol/izin/rapor ekranları da (`users/*`, `roles/*`, `permissions/:id`,
+`reports/new`, `reports/:id/edit`) kaydedilmemiş değişiklikte `LeaveConfirmation` ile sorar.
 
 Tüm route'lar `loadComponent` ile lazy yüklenir. Sabit segmentler (`new`, `edit`) her zaman
 `:id`/`:typeName` gibi parametreli segmentlerden **önce** tanımlanır — aksi halde Angular sabit
@@ -323,7 +336,7 @@ provideHttpClient(withInterceptors([languageInterceptor, errorInterceptor]))
 - `languageInterceptor`: `localStorage('lang')` dil tercihini alır, `Accept-Language` header'ı ekler.
   Yalnız dil kodu gider (`en`/`tr`); backend `Core/Utilities/Localization/AppCultures` bunu desteklenen
   kültüre (`en-US`/`tr-TR`) çevirir — ASP.NET'in varsayılan sağlayıcısı `en`'i `en-US` ile eşleştirmiyordu.
-- `errorInterceptor`: HTTP hataları yakalar. 401 → `/login`, 403 → `/models` yönlendirmesi yapar.
+- `errorInterceptor`: HTTP hataları yakalar. 401 → `/login`, 403 → `/forbidden` (oturum açık kalır, sebep yazılır).
   **Yardımcı istekler** (sayfanın asıl verisi olmayan, başarısız olunca sessizce düşebilen:
   `loadAssembly`, form kuralları, lookup seçenek/etiketleri) `SKIP_FORBIDDEN_REDIRECT`
   context token'ını taşır; yoksa admin'e özel ya da okuma izni olmayan bir uca giden
@@ -1273,5 +1286,5 @@ Stres ve güvenlik denetiminin (2026-10-30) bıraktığı kurallar; backend tara
     satırı, değişmiş değerle ikinci bir akışı başlatabilir (uçtan uca testte görüldü)
 7. **Bekleme boyunca kayıt kilidi sürer** — kayıt alanlı adımı olan akış beklemedeyken kayıt kilitli kalır (ürün kararı)
 8. **Ekran tasarımı model silinince temizlenmez** — `ModelScreenLayout` satırı kalır (`ModelColumnSetting`'te de böyle); çalışma anı silinmiş kolonları yok saydığı için zararsız
-9. **`task-decision-form` alanları ayrı kopya** — kayıt sayfası ve pop-up `app-record-field`'a taşındı, görev karar formu hâlâ kendi (daha dar) alan bloğunu çiziyor
+9. **Dosya yüklemeleri JSON içinde base64** — kayıt isteği 300 MB'a kadar gövdeyi bellekte iki kez çözer; çok parçalı (multipart) akışlı yükleme yapılmadı. Excel/PDF dışa aktarımı da bellekte kurulur (satır sınırı: Excel 100.000, PDF 10.000)
 10. **Kayıtlı model kaynağı `Audit` modunda** — izin listesi ihlali loglanır ama derlenir; loglar temizse `MODEL_SOURCE_MODE=Enforce`
