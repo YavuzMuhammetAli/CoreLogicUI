@@ -1155,6 +1155,13 @@ npm test                        # Karma/Jasmine testleri (izleme modu, Chrome)
 npm run test:ci                 # Tek koşu, ChromeHeadless — commit öncesi doğrulama bununla
 ```
 
+### Ponytail eklentisi
+
+Repo, Claude Code eklentisi [ponytail](https://github.com/DietrichGebert/ponytail)'i proje kapsamında etkinleştirir
+(`.claude/settings.json`): en küçük eksiksiz değişiklik, mevcut helper/servisi yeniden kullan, istenmeyen soyutlama yok.
+Seviye `/ponytail lite|full|ultra|off` (varsayılan `full`); kaldırma `/plugin remove ponytail`. Bu dosyadaki kurallar
+(i18n, testler, iş sonu raporu: değişen repolar/imaj/migrasyon) ponytail'in kısa yanıt eğiliminden önce gelir.
+
 ### Dağıtım (Ubuntu sunucu)
 
 Sunucu kurulumu backend reposundaki `deploy/` klasöründedir (adım adım rehber:
