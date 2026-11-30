@@ -9,19 +9,17 @@ import { forkJoin } from 'rxjs';
 import { RoleAdminService } from '../../services/role-admin.service';
 import { PermissionAdminService, toActionInt } from '../../services/permission-admin.service';
 import { UserAdminService } from '../../services/user-admin.service';
-import { PublishedModelService, PublishedModel } from '../../services/published-model.service';
+import { PublishedModelService } from '../../services/published-model.service';
 import { DashboardService } from '../../services/dashboard.service';
 import { Role } from '../../models/role';
 import { AppUser } from '../../models/appUser';
 import { DashboardDefinition } from '../../models/dashboard.model';
-import { ModelPermission } from '../../services/permission.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { LanguageService } from '../../services/language.service';
 import { markDirty } from '../../utils/change-detection';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
-import { HelpHintComponent } from '../shared/help-hint/help-hint.component';
 import { IconComponent } from '../shared/icon/icon.component';
-import { PagerComponent } from '../shared/pager/pager.component';
+import { PermissionMatrixComponent, PermissionRow, buildPermissionRows, hasAnyPermission } from '../shared/permission-matrix/permission-matrix.component';
 import { LeaveDialogComponent } from '../shared/leave-dialog/leave-dialog.component';
 
 /** Keys of the fixed targets shown in the landing page dropdown — labels are resolved with LanguageService.t() */
@@ -31,26 +29,9 @@ const FIXED_LANDING_PAGE_KEYS: { value: string; labelKey: string }[] = [
   { value: '/dashboard', labelKey: 'role.detail.landingDashboardList' }
 ];
 
-/** Temporary permission row used for editing (same structure as user-permission-detail) */
-export interface RolePermissionRow {
-  modelName:    string;
-  canRead:      boolean;
-  canCreate:    boolean;
-  canUpdate:    boolean;
-  canDelete:    boolean;
-  /** Should the model appear in the user's sidebar navigation? */
-  canShowInNav: boolean;
-  /** A role member can see/modify only the records they created. */
-  canOwnOnly:   boolean;
-  /** Can a role member see the record's workflow (path taken + who approved / is pending)? */
-  canViewWorkflow: boolean;
-  /** Was it changed? Only changed rows are sent to the backend */
-  dirty: boolean;
-}
-
 @Component({
     selector: 'app-role-detail',
-    imports: [LeaveDialogComponent, PagerComponent, FormsModule, RouterLink, TranslatePipe, ConfirmDialogComponent, HelpHintComponent, IconComponent],
+    imports: [LeaveDialogComponent, PermissionMatrixComponent, FormsModule, RouterLink, TranslatePipe, ConfirmDialogComponent, IconComponent],
     templateUrl: './role-detail.component.html',
     styleUrls: ['./role-detail.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -103,15 +84,6 @@ export class RoleDetailComponent implements OnInit, HasUnsavedChanges {
   /* ── Detail tabs ── */
   activeTab = signal<'users' | 'models'>('users');
 
-  /** Model row whose detail is open in the permission matrix (Models tab master→detail) */
-  selectedPermRow = signal<RolePermissionRow | null>(null);
-  permRowSaving   = signal(false);
-
-  /* ── Model list: search + pagination ── */
-  modelSearchTerm  = signal('');
-  modelPageIndex   = signal(1);
-  readonly modelPageSize = 10;
-
   /* ── Role name editing ── */
   roleNameEdit  = '';
   renameSaving  = signal(false);
@@ -130,11 +102,9 @@ export class RoleDetailComponent implements OnInit, HasUnsavedChanges {
   deleteMsg    = signal('');
 
   /* ── Permission matrix ── */
-  permRows    = signal<RolePermissionRow[]>([]);
+  permRows    = signal<PermissionRow[]>([]);
   permLoading = signal(false);
   permError   = signal('');
-  permMsg     = signal('');
-  permMsgType = signal<'success'|'danger'>('success');
 
   /* ── Members ── */
   members        = signal<AppUser[]>([]);
@@ -155,36 +125,11 @@ export class RoleDetailComponent implements OnInit, HasUnsavedChanges {
   });
 
   /** Number of models with at least one permission — badge of the "İzin Verilen Modeller" (Permitted models) tab */
-  permittedModelCount = computed(() =>
-    this.permRows().filter(r => this.permSummary(r).length > 0).length
-  );
+  readonly permittedModelCount = computed(() => this.permRows().filter(hasAnyPermission).length);
 
-  /** Model rows filtered by the search term */
-  filteredPermRows = computed(() => {
-    const term = this.modelSearchTerm().trim().toLowerCase();
-    const rows = this.permRows();
-    return term ? rows.filter(r => r.modelName.toLowerCase().includes(term)) : rows;
-  });
-
-  /** Total page count (at least 1) */
-  modelTotalPages = computed(() =>
-    Math.max(1, Math.ceil(this.filteredPermRows().length / this.modelPageSize))
-  );
-
-  /** Model rows on the current page */
-  pagedPermRows = computed(() => {
-    const start = (this.modelPageIndex() - 1) * this.modelPageSize;
-    return this.filteredPermRows().slice(start, start + this.modelPageSize);
-  });
-
-
-  modelRangeStart = computed(() =>
-    this.filteredPermRows().length === 0 ? 0 : (this.modelPageIndex() - 1) * this.modelPageSize + 1
-  );
-
-  modelRangeEnd = computed(() =>
-    Math.min(this.modelPageIndex() * this.modelPageSize, this.filteredPermRows().length)
-  );
+  /** Saves one model's permissions for the role (the matrix calls it). */
+  readonly savePermission = (row: PermissionRow) =>
+    this.roleService.setRolePermission(this.roleId, row.modelName, toActionInt(row));
 
   ngOnInit(): void {
     this.isNew = this.route.snapshot.data['mode'] === 'new';
@@ -400,100 +345,20 @@ export class RoleDetailComponent implements OnInit, HasUnsavedChanges {
     this.permLoading.set(true);
     this.permError.set('');
     this.permRows.set([]);
-    this.modelSearchTerm.set('');
-    this.modelPageIndex.set(1);
 
     forkJoin([
       this.modelService.getModels(),
       this.roleService.getRolePermissions(roleId)
     ]).pipe(markDirty(this.cdr)).subscribe({
       next: ([modelsRes, permsRes]) => {
-        const allModels: PublishedModel[] = modelsRes.success ? (modelsRes.data ?? []) : [];
-        const existing: ModelPermission[] = permsRes.success ? (permsRes.data ?? []) : [];
-
-        const rows: RolePermissionRow[] = allModels.map(m => {
-          const p = existing.find(e => e.modelName.toLowerCase() === m.typeName.toLowerCase());
-          return {
-            modelName:    m.typeName,
-            canRead:      p?.canRead      ?? false,
-            canCreate:    p?.canCreate    ?? false,
-            canUpdate:    p?.canUpdate    ?? false,
-            canDelete:    p?.canDelete    ?? false,
-            canShowInNav: p?.canShowInNav ?? false,
-            canOwnOnly:   p?.canOwnOnly   ?? false,
-            canViewWorkflow: p?.canViewWorkflow ?? false,
-            dirty: false
-          };
-        });
-        this.permRows.set(rows);
+        this.permRows.set(buildPermissionRows(
+          modelsRes.success ? (modelsRes.data ?? []) : [],
+          permsRes.success ? (permsRes.data ?? []) : []));
         this.permLoading.set(false);
       },
       error: () => {
         this.permError.set(this.languageService.t('role.detail.permissionsLoadError'));
         this.permLoading.set(false);
-      }
-    });
-  }
-
-  /** Mark the row dirty when a checkbox changes */
-  markDirty(row: RolePermissionRow): void {
-    row.dirty = true;
-  }
-
-  /** Applies the filter and returns to the first page when the model search box changes */
-  onModelSearchChange(term: string): void {
-    this.modelSearchTerm.set(term);
-    this.modelPageIndex.set(1);
-  }
-
-  /** Opens the permission detail panel when a model row is clicked */
-  selectModelPerm(row: RolePermissionRow): void {
-    this.permMsg.set('');
-    this.selectedPermRow.set(row);
-  }
-
-  /** Closes the permission detail panel, returns to the model list */
-  clearModelPerm(): void {
-    this.selectedPermRow.set(null);
-  }
-
-  /** Returns the selected model's active permissions as a list of labels (for badges) */
-  permSummary(row: RolePermissionRow): string[] {
-    const labels: string[] = [];
-    if (row.canRead)      labels.push(this.languageService.t('role.detail.summaryRead'));
-    if (row.canCreate)    labels.push(this.languageService.t('role.detail.summaryCreate'));
-    if (row.canUpdate)    labels.push(this.languageService.t('role.detail.summaryUpdate'));
-    if (row.canDelete)    labels.push(this.languageService.t('role.detail.summaryDelete'));
-    if (row.canShowInNav) labels.push(this.languageService.t('role.detail.summaryNav'));
-    if (row.canOwnOnly)   labels.push(this.languageService.t('role.detail.summaryOwn'));
-    if (row.canViewWorkflow) labels.push(this.languageService.t('role.detail.summaryWorkflow'));
-    return labels;
-  }
-
-  /** Saves a single model's permissions from the permission detail panel */
-  saveModelPerm(row: RolePermissionRow): void {
-    const role = this.role();
-    if (!role) return;
-
-    this.permRowSaving.set(true);
-    this.permMsg.set('');
-
-    this.roleService.setRolePermission(role.id, row.modelName, toActionInt(row)).pipe(markDirty(this.cdr)).subscribe({
-      next: res => {
-        if (res.success) {
-          row.dirty = false;
-          this.permMsg.set(this.languageService.t('role.detail.permissionsSaved'));
-          this.permMsgType.set('success');
-        } else {
-          this.permMsg.set(res.message);
-          this.permMsgType.set('danger');
-        }
-        this.permRowSaving.set(false);
-      },
-      error: () => {
-        this.permMsg.set(this.languageService.t('role.detail.permissionsSaveError', { modelName: row.modelName }));
-        this.permMsgType.set('danger');
-        this.permRowSaving.set(false);
       }
     });
   }

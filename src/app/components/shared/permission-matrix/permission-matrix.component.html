@@ -1,0 +1,136 @@
+@if (loading()) {
+  <div class="empty-state">
+    <span class="spinner" [attr.aria-label]="'permission.matrix.loadingAriaLabel' | t"></span>
+  </div>
+}
+
+@if (!loading() && error()) {
+  <div class="alert alert-danger" role="alert">{{ error() }}</div>
+}
+
+@if (!loading() && !error() && rows().length === 0) {
+  <div class="empty-state">
+    <p>{{ 'permission.matrix.noPublishedModels' | t }}</p>
+  </div>
+}
+
+@if (!loading() && !error() && rows().length > 0) {
+
+  <!-- Model list (master) -->
+  @if (!selected()) {
+
+    <div class="search-box">
+      <app-icon name="search" size="14" class="search-icon" />
+      <input
+        type="search"
+        class="input search-input"
+        [placeholder]="'permission.matrix.modelSearchPlaceholder' | t"
+        [value]="searchTerm()"
+        (input)="search($any($event.target).value)"
+        [attr.aria-label]="'permission.matrix.modelSearchAriaLabel' | t">
+    </div>
+
+    @if (filtered().length === 0) {
+      <div class="empty-state">
+        <p>{{ 'permission.matrix.noSearchResult' | t:{ term: searchTerm() } }}</p>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="search('')"><app-icon name="close" size="14" />{{ 'permission.matrix.clearSearch' | t }}</button>
+      </div>
+    } @else {
+      <ul class="model-perm-list">
+        @for (row of paged(); track row.modelName) {
+          <li
+            class="model-perm-row"
+            (click)="select(row)"
+            tabindex="0"
+            (keydown.enter)="select(row)"
+            (keydown.space)="select(row)"
+            [attr.aria-label]="('permission.matrix.modelRowAriaLabel' | t:{ name: row.modelName })">
+            <span class="model-perm-name">{{ row.modelName }}</span>
+            <span class="model-perm-badges">
+              @for (label of summary(row); track label) {
+                <span class="badge badge-meta">{{ label }}</span>
+              }
+              @if (summary(row).length === 0) {
+                <span class="model-perm-empty">{{ 'permission.matrix.noPermission' | t }}</span>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+
+      <div class="model-list-footer">
+        <span class="eyebrow">{{ 'permission.matrix.modelRangeLabel' | t:{ start: rangeStart(), end: rangeEnd(), total: filtered().length } }}</span>
+
+        <app-pager [page]="pageIndex()" [totalPages]="totalPages()" [ariaLabel]="'permission.matrix.paginationAriaLabel' | t"
+                   (pageChange)="pageIndex.set($event)" />
+      </div>
+    }
+  }
+
+  <!-- Permission detail panel -->
+  @if (selected(); as row) {
+    <div class="model-perm-detail">
+      <button class="btn btn-ghost btn-sm" type="button" (click)="select(null)">
+        <app-icon name="arrow_back" size="14" />
+        {{ 'permission.matrix.backToModels' | t }}
+      </button>
+
+      <h3 class="model-perm-detail-title">{{ row.modelName }}</h3>
+
+      <div class="model-perm-checks">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="row.canRead" (change)="row.dirty = true">
+          {{ 'permission.matrix.permRead' | t }}
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="row.canCreate" (change)="row.dirty = true">
+          {{ 'permission.matrix.permCreate' | t }}
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="row.canUpdate" (change)="row.dirty = true">
+          {{ 'permission.matrix.permUpdate' | t }}
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="row.canDelete" (change)="row.dirty = true">
+          {{ 'permission.matrix.permDelete' | t }}
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="row.canShowInNav" (change)="row.dirty = true">
+          {{ 'permission.matrix.permShowInNav' | t }}
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="row.canOwnOnly" (change)="row.dirty = true">
+          {{ 'permission.matrix.permOwnOnly' | t }}
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="row.canViewWorkflow" (change)="row.dirty = true">
+          {{ 'permission.matrix.permViewWorkflow' | t }}
+          <app-help-hint [text]="'permission.matrix.permViewWorkflowHint' | t" />
+        </label>
+      </div>
+
+      <div class="perm-footer">
+        <button
+          class="btn btn-primary"
+          (click)="save(row)"
+          [disabled]="saving()"
+          type="button">
+          @if (saving()) {
+            <span class="spinner" [attr.aria-label]="'permission.matrix.savingAriaLabel' | t"></span>
+            {{ 'permission.matrix.savingEllipsis' | t }}
+          } @else {
+            <app-icon name="save" size="16" />
+            {{ 'permission.matrix.saveModelPermissions' | t }}
+          }
+        </button>
+      </div>
+
+      @if (message()) {
+        <div class="alert" [class.alert-success]="messageType()==='success'"
+             [class.alert-danger]="messageType()==='danger'" role="alert">
+          {{ message() }}
+        </div>
+      }
+    </div>
+  }
+}
