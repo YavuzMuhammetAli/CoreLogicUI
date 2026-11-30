@@ -1,6 +1,42 @@
 import { FormBuilder, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { RecordField, WorkflowForm, WorkflowFormField } from '../../../models/workflow.model';
 import { inputTypeFor } from '../../model-data/model-data.util';
+import { PublishedColumn } from '../../../services/published-model.service';
+import { PublishedColumnSchema } from '../../../services/published-table.service';
+
+/** A free decision field drawn by the shared record field (`app-record-field`). */
+export interface DecisionFieldView {
+  field: WorkflowFormField;
+  column: PublishedColumn;
+  rule: PublishedColumnSchema;
+}
+
+/**
+ * Describes a free decision field as a column + rule, so the decision form draws it with the same field
+ * component as the record screens (labels, required marker, enum select, date/number inputs, error texts).
+ */
+export function decisionFieldView(field: WorkflowFormField): DecisionFieldView {
+  const label = field.label?.trim() || null;
+  return {
+    field,
+    column: {
+      columnName: field.name,
+      dataType: field.dataType,
+      isNullable: !field.isRequired,
+      enumValues: field.enumValues ?? null,
+      maxLength: field.maxLength ?? null,
+      label
+    },
+    rule: {
+      name: field.name,
+      dataType: field.dataType,
+      isRequired: field.isRequired,
+      maxLength: field.maxLength ?? null,
+      enumValues: field.enumValues ?? null,
+      label
+    } as PublishedColumnSchema
+  };
+}
 
 /** Parsed task schema — array fields and allowReject are always set. */
 export interface TaskSchema extends WorkflowForm {

@@ -7,8 +7,8 @@ import { WorkflowTaskService } from '../../../services/workflow-task.service';
 import { WorkflowFormField, WorkflowTask } from '../../../models/workflow.model';
 import { LanguageService } from '../../../services/language.service';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
-import { inputTypeFor, stepFor, parseEnumValues } from '../../model-data/model-data.util';
-import { TaskSchema, buildTaskForm, parseTaskSchema, readTaskForm } from './task-form.util';
+import { DecisionFieldView, TaskSchema, buildTaskForm, decisionFieldView, parseTaskSchema, readTaskForm } from './task-form.util';
+import { RecordFieldComponent } from '../record-field/record-field.component';
 import { IconComponent } from '../icon/icon.component';
 
 /**
@@ -20,16 +20,16 @@ import { IconComponent } from '../icon/icon.component';
  * The decision is sent WITHOUT AN INTERMEDIATE CONFIRMATION DIALOG: the user has already filled
  * the form and chosen the button; a second "are you sure" step only added a click.
  *
- * The dynamic form was NOT REWRITTEN: since the step schema shares the `dataType` vocabulary
- * with model columns (CoreLogicTypeMap), the `inputTypeFor`, `stepFor` and
- * `parseEnumValues` helpers are used as is.
+ * The free fields are drawn by the shared `app-record-field`, like the record screens: the step schema
+ * shares the `dataType` vocabulary with model columns (CoreLogicTypeMap), so each field is described as a
+ * column + rule (`decisionFieldView`) and gets the same label, required marker, inputs and error texts.
  *
  * The form schema is read from the TASK, not the DEFINITION — it shows the form as it was when the task
  * was opened; the definition may have moved to a new version since.
  */
 @Component({
     selector: 'app-task-decision-form',
-    imports: [ReactiveFormsModule, RouterLink, TranslatePipe, IconComponent],
+    imports: [ReactiveFormsModule, RouterLink, TranslatePipe, IconComponent, RecordFieldComponent],
     templateUrl: './task-decision-form.component.html',
     styleUrl: './task-decision-form.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -46,13 +46,9 @@ export class TaskDecisionFormComponent implements OnChanges {
   private readonly taskService = inject(WorkflowTaskService);
   private readonly languageService = inject(LanguageService);
 
-  // Pure helpers are bound as fields so the template can call them
-  // (same pattern as record-form-dialog).
-  readonly inputTypeFor = inputTypeFor;
-  readonly stepFor = stepFor;
-  readonly parseEnumValues = parseEnumValues;
-
   fields: WorkflowFormField[] = [];
+  /** The free fields as column + rule for `app-record-field`; rebuilt only when the task changes. */
+  fieldViews: DecisionFieldView[] = [];
   schema: TaskSchema = parseTaskSchema(null);
   form: FormGroup = this.fb.group({ comment: [''] });
 
@@ -86,6 +82,7 @@ export class TaskDecisionFormComponent implements OnChanges {
     if (changes['task']) {
       this.schema = parseTaskSchema(this.task().formSchemaJson);
       this.fields = this.schema.fields;
+      this.fieldViews = this.fields.map(decisionFieldView);
       this.buildForm();
       this.submitError.set(null);
     }
@@ -114,10 +111,6 @@ export class TaskDecisionFormComponent implements OnChanges {
     } catch {
       this.form.patchValue({ comment: task.comment ?? '' }, { emitEvent: false });
     }
-  }
-
-  fieldLabel(field: WorkflowFormField): string {
-    return field.label?.trim() || field.name;
   }
 
   decide(decision: 'approve' | 'reject'): void {
@@ -156,16 +149,4 @@ export class TaskDecisionFormComponent implements OnChanges {
     });
   }
 
-  errorFor(field: WorkflowFormField): string | null {
-    const control = this.form.get(field.name);
-    if (!control || !control.touched || control.valid) return null;
-
-    if (control.hasError('required')) {
-      return this.languageService.t('common.required');
-    }
-    if (control.hasError('maxlength')) {
-      return this.languageService.t('task.detail.tooLong', { max: String(field.maxLength ?? '') });
-    }
-    return null;
-  }
 }
