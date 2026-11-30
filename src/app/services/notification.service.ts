@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 
 export type NotificationType = 'warn' | 'success' | 'danger' | 'info';
 
@@ -7,50 +7,88 @@ export interface Notification {
   message: string;
 }
 
+/** A notification on screen, with the id its own dismiss/auto-hide uses. */
+export interface ShownNotification extends Notification {
+  id: number;
+}
+
 /**
- * App-wide transient notification/banner management.
+ * Global banner notifications (guards, interceptor, screens).
  *
- * A guard or any service can set a message;
- * LayoutComponent reads the signal and renders the banner.
- * There is no automatic clearing on route changes — it is cleared by
- * LayoutComponent's close button or on the next guard call.
+ * A queue of at most {@link NotificationService.MAX_SHOWN} messages, each hiding after
+ * {@link NotificationService.HIDE_AFTER_MS}. It used to be a single slot: a second message replaced the first
+ * before it could be read (e.g. a save error followed by a rate-limit notice). The same message again does not
+ * stack; it only restarts its timer.
  */
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
-  private readonly _current = signal<Notification | null>(null);
-  private _timer: ReturnType<typeof setTimeout> | null = null;
+  static readonly MAX_SHOWN = 3;
+  static readonly HIDE_AFTER_MS = 5000;
 
-  /** Used in templates to read the active notification. */
-  readonly current = this._current.asReadonly();
+  private readonly _items = signal<ShownNotification[]>([]);
+  private readonly _timers = new Map<number, ReturnType<typeof setTimeout>>();
+  private _nextId = 1;
 
-  /** Shows a warning notification; closes automatically after 5 s. */
+  /** The notifications on screen, oldest first. */
+  readonly items = this._items.asReadonly();
+
+  /** The newest notification (single-slot readers). */
+  readonly current = computed<Notification | null>(() => this._items().at(-1) ?? null);
+
   warn(message: string): void {
     this.show({ type: 'warn', message });
   }
 
-  /** Shows a success notification; closes automatically after 5 s. */
   success(message: string): void {
     this.show({ type: 'success', message });
   }
 
-  /** Closes the notification banner. */
+  danger(message: string): void {
+    this.show({ type: 'danger', message });
+  }
+
+  info(message: string): void {
+    this.show({ type: 'info', message });
+  }
+
+  dismiss(id: number): void {
+    const timer = this._timers.get(id);
+    if (timer !== undefined) clearTimeout(timer);
+    this._timers.delete(id);
+    this._items.update(items => items.filter(n => n.id !== id));
+  }
+
   clear(): void {
-    if (this._timer !== null) {
-      clearTimeout(this._timer);
-      this._timer = null;
-    }
-    this._current.set(null);
+    for (const timer of this._timers.values()) clearTimeout(timer);
+    this._timers.clear();
+    this._items.set([]);
   }
 
   private show(notification: Notification): void {
-    // Cancel the previous timer if any (the countdown restarts when a new message arrives)
-    if (this._timer !== null) {
-      clearTimeout(this._timer);
+    if (!notification.message) return;
+
+    const same = this._items().find(n => n.type === notification.type && n.message === notification.message);
+    if (same) {
+      this.schedule(same.id);
+      return;
     }
-    this._current.set(notification);
-    this._timer = setTimeout(() => {
-      this._current.set(null);
-      this._timer = null;
-    }, 5000);
+
+    const shown: ShownNotification = { ...notification, id: this._nextId++ };
+    const items = [...this._items(), shown];
+    // Over the limit: the oldest goes first.
+    while (items.length > NotificationService.MAX_SHOWN) {
+      const oldest = items.shift()!;
+      const timer = this._timers.get(oldest.id);
+      if (timer !== undefined) clearTimeout(timer);
+      this._timers.delete(oldest.id);
+    }
+    this._items.set(items);
+    this.schedule(shown.id);
+  }
+
+  private schedule(id: number): void {
+    const previous = this._timers.get(id);
+    if (previous !== undefined) clearTimeout(previous);
+    this._timers.set(id, setTimeout(() => this.dismiss(id), NotificationService.HIDE_AFTER_MS));
   }
 }

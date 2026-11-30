@@ -331,7 +331,7 @@
     </header>
 
     <!-- Permission warning banner — visible after a guard redirect -->
-    @if (notificationService.current(); as notification) {
+    @for (notification of notificationService.items(); track notification.id) {
       <div
         class="alert alert-{{ notification.type }}"
         role="alert"
@@ -341,7 +341,7 @@
         <button
           class="btn btn-ghost btn-sm"
           type="button"
-          (click)="notificationService.clear()"
+          (click)="notificationService.dismiss(notification.id)"
           [attr.aria-label]="'layout.closeAlertAria' | t"
           style="margin-left: auto; padding: 0 var(--space-2);">
           <app-icon name="close" size="16" />
