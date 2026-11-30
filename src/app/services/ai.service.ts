@@ -5,6 +5,10 @@ import { environment } from '../../environments/environment';
 import { DataResponseModel } from '../models/dataResponseModel';
 import { ListResponseModel } from '../models/responseModelList';
 import { ResponseModel } from '../models/responseModel';
+import { Router } from '@angular/router';
+import { AuthService } from './auth.service';
+import { NotificationService } from './notification.service';
+import { LanguageService } from './language.service';
 import {
   AiChatRequest,
   AiConversationDetail,
@@ -23,6 +27,10 @@ import {
 @Injectable({ providedIn: 'root' })
 export class AiService {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly notifications = inject(NotificationService);
+  private readonly language = inject(LanguageService);
   private readonly baseUrl = `${environment.apiBaseUrl}/Ai`;
 
   // ── Sohbetler ────────────────────────────────────────────────────────────
@@ -85,9 +93,10 @@ export class AiService {
 
           if (!response.ok) {
             // A quota/validation error returns before the stream starts: the body is a plain
-            // ResponseModel, not SSE.
-            const failure = await this.readErrorMessage(response);
-            subscriber.next({ type: 'error', message: failure });
+            // ResponseModel, not SSE. fetch bypasses errorInterceptor, so its session/maintenance/rate-limit
+            // handling is repeated here (handleHttpFailure).
+            const failure = await this.readErrorBody(response);
+            subscriber.next({ type: 'error', message: this.handleHttpFailure(response.status, failure) });
             subscriber.complete();
             return;
           }
@@ -126,10 +135,9 @@ export class AiService {
             subscriber.complete();
             return;
           }
-          subscriber.next({
-            type: 'error',
-            message: error instanceof Error ? error.message : 'network-error'
-          });
+          // Connection dropped (network, proxy timeout): what arrived so far stays in the bubble; the message
+          // says the turn was cut off instead of showing the browser's raw "Failed to fetch".
+          subscriber.next({ type: 'error', message: this.language.t('ai.error.network') });
           subscriber.complete();
         }
       })();
@@ -152,13 +160,34 @@ export class AiService {
   }
 
   /** Extracts the user-facing message from an error body returned before the stream starts. */
-  private async readErrorMessage(response: Response): Promise<string> {
+  private async readErrorBody(response: Response): Promise<{ message?: string; code?: string }> {
     try {
-      const body = (await response.json()) as ResponseModel;
-      return body?.message || `HTTP ${response.status}`;
+      return ((await response.json()) as { message?: string; code?: string }) ?? {};
     } catch {
-      return `HTTP ${response.status}`;
+      return {};
     }
+  }
+
+  /**
+   * The errorInterceptor's behaviour for a failed stream request, returning the text for the chat bubble:
+   * 401 ends the session and goes to login, 503 tenant_maintenance and 429 show the shared notices.
+   */
+  private handleHttpFailure(status: number, body: { message?: string; code?: string }): string {
+    if (status === 401) {
+      if (this.auth.clearSession()) {
+        const reason = body.code === 'session_invalidated' ? 'tenant_restored' : 'session_expired';
+        void this.router.navigate(['/login'], { queryParams: { reason } });
+      }
+      return this.language.t('ai.error.sessionEnded');
+    }
+    if (status === 503 && body.code === 'tenant_maintenance') {
+      const message = body.message ?? this.language.t('common.maintenance');
+      this.notifications.warn(message);
+      return message;
+    }
+    if (status === 429)
+      return this.language.t('common.rateLimited');
+    return body.message || this.language.t('ai.error.network');
   }
 
   /** Turns a single SSE frame (`event: X` + `data: {...}`) into an event. */

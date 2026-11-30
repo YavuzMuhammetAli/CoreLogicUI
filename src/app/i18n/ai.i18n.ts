@@ -7,6 +7,8 @@ export const AI_I18N: Translations = {
   // ── Page shell ───────────────────────────────────────────────────────────
   'ai.title': { tr: 'Yapay Zeka', en: 'AI Assistant' },
   'ai.quota': { tr: 'Token', en: 'Tokens' },
+  'ai.error.network': { tr: 'Bağlantı koptu; yanıt yarıda kaldı. Gelen kısım yukarıda duruyor, mesajı yeniden gönderebilirsiniz.', en: 'The connection dropped and the answer was cut off. What arrived is shown above; you can send the message again.' },
+  'ai.error.sessionEnded': { tr: 'Oturumunuz sona erdi; giriş sayfasına yönlendiriliyorsunuz.', en: 'Your session ended; you are being taken to the sign-in page.' },
   'ai.quotaAria': { tr: 'Aylık token kullanımı', en: 'Monthly token usage' },
   'ai.newChat': { tr: 'Yeni Sohbet', en: 'New Chat' },
   'ai.change.label': { tr: 'etiket → "{value}"', en: 'label → "{value}"' },
