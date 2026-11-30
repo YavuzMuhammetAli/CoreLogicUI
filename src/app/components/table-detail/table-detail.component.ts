@@ -10,7 +10,7 @@ import { Observable, Subscription } from 'rxjs';
 import { from, concatMap, switchMap, throwError, of, catchError } from 'rxjs';
 import {
   AddMemberRequest, PublishedTableService, PublishedColumnSchema, PublishedTableRow, PublishedTableSchema,
-  CompileDiagnostic, compileDiagnosticsOf
+  CompileDiagnostic, compileDiagnosticsOf, modelQuotaOf
 } from '../../services/published-table.service';
 import { RecordMetadataService } from '../../services/record-metadata.service';
 import {
@@ -197,6 +197,9 @@ export class TableDetailComponent implements OnDestroy, HasUnsavedChanges {
   submitMessage: string | null = null;
   /** Compile errors of the last failed publish, per model/column (shown under the message). */
   compileDiagnostics: CompileDiagnostic[] = [];
+
+  /** Set when the publish was refused by the plan's model limit (backend QuotaExceededResult). */
+  modelQuota: { limit: number; current: number; requested: number } | null = null;
   submitSuccess: boolean | null = null;
 
   // Per-step loading flags
@@ -1573,6 +1576,7 @@ export class TableDetailComponent implements OnDestroy, HasUnsavedChanges {
     this.isPublishing = true;
     this.submitMessage = null;
     this.compileDiagnostics = [];
+    this.modelQuota = null;
     this.submitSuccess = null;
 
     const writeIcon$ = iconFor
@@ -1605,6 +1609,12 @@ export class TableDetailComponent implements OnDestroy, HasUnsavedChanges {
       error: (err: { error?: { message?: string }; message?: string }) => {
         this.isPublishing = false;
         this.submitSuccess = false;
+        this.modelQuota = modelQuotaOf(err?.error);
+        if (this.modelQuota) {
+          // Dedicated state with the numbers and a link to the subscription, not a generic error.
+          this.submitMessage = null;
+          return;
+        }
         this.compileDiagnostics = compileDiagnosticsOf(err?.error);
         this.submitMessage = this.compileDiagnostics.length > 0
           ? this.languageService.t('table.detail.compileFailed', { count: this.compileDiagnostics.length })

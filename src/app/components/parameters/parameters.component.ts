@@ -1,5 +1,6 @@
 import '../../i18n/lazy/parameter'; // the parameter.* dictionary loads with this chunk
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { BackupSettingsTabComponent } from './backup/backup-settings-tab.component';
 import { MailSettingsTabComponent } from './mail/mail-settings-tab.component';
@@ -7,6 +8,12 @@ import { NotificationTemplatesTabComponent } from './templates/notification-temp
 import { SubscriptionTabComponent } from './subscription/subscription-tab.component';
 
 type TabId = 'backup' | 'mail' | 'templates' | 'subscription';
+const TAB_IDS: readonly TabId[] = ['backup', 'mail', 'templates', 'subscription'];
+
+/** The tab named in the URL if it is a real one, otherwise the first. */
+function initialTab(requested: string | null): TabId {
+  return TAB_IDS.find(id => id === requested) ?? 'backup';
+}
 
 /**
  * Parameters screen (admin) — the shell of four independent tabs.
@@ -29,7 +36,8 @@ type TabId = 'backup' | 'mail' | 'templates' | 'subscription';
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ParametersComponent {
-  readonly activeTab = signal<TabId>('backup');
+  /** `?tab=subscription` opens that tab (e.g. the "model limit reached" state links here). */
+  readonly activeTab = signal<TabId>(initialTab(inject(ActivatedRoute).snapshot.queryParamMap.get('tab')));
 
   setTab(tab: TabId): void {
     this.activeTab.set(tab);

@@ -128,6 +128,14 @@
         </div>
       </div>
 
+      @if (modelQuota; as q) {
+        <div class="alert alert-warn quota-band" role="alert">
+          <span>{{ 'table.detail.modelQuota' | t:{ limit: q.limit, current: q.current, requested: q.requested } }}</span>
+          <a class="btn btn-secondary btn-sm" routerLink="/parameters" [queryParams]="{ tab: 'subscription' }">
+            {{ 'table.detail.modelQuotaPlans' | t }}
+          </a>
+        </div>
+      }
       @if (submitMessage) {
         <div
           class="alert"

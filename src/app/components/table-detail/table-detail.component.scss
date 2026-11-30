@@ -428,3 +428,12 @@
   gap: var(--space-1);
   overflow-wrap: anywhere;
 }
+
+// "Model limit reached" band: explanation and the link to the plans, wrapping on phones.
+.quota-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}

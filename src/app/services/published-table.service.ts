@@ -44,6 +44,14 @@ export interface ModelSchemaDiff {
 }
 
 /** The compile errors a failed publish/rollback response carries in `data`; [] when there are none. */
+/** The plan's model limit refused a publish (backend QuotaExceededResult, code quota_exceeded); null otherwise. */
+export function modelQuotaOf(body: unknown): { limit: number; current: number; requested: number } | null {
+  const b = body as { code?: unknown; feature?: unknown; limit?: unknown; current?: unknown; requested?: unknown } | null;
+  if (!b || b.code !== 'quota_exceeded' || b.feature !== 'max_models') return null;
+  const n = (v: unknown) => (typeof v === 'number' ? v : 0);
+  return { limit: n(b.limit), current: n(b.current), requested: n(b.requested) };
+}
+
 export function compileDiagnosticsOf(body: unknown): CompileDiagnostic[] {
   const data = (body as { data?: unknown } | null | undefined)?.data;
   return Array.isArray(data) ? data.filter(d => d && typeof d === 'object' && 'code' in d) as CompileDiagnostic[] : [];

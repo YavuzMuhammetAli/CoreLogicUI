@@ -425,6 +425,8 @@ export const MODEL_I18N: Translations = {
   'table.detail.saveModelFirst': { tr: 'Önce modeli kaydedin. Kaydedilmemiş model yayınlanamaz.', en: 'Save the model first. An unsaved model cannot be published.' },
   'table.detail.publishSuccess': { tr: 'Model(ler) başarıyla yayınlandı.', en: 'Model(s) published successfully.' },
   'table.detail.publishFailed': { tr: 'Yayınlama başarısız.', en: 'Publishing failed.' },
+  'table.detail.modelQuota': { tr: 'Model sınırına ulaşıldı: planınız {limit} model içeriyor, {current} tanesi yayında. Bu yayın {requested} yeni model ekleyecekti. Yayınlamak için bir modeli silin ya da planı yükseltin.', en: 'Model limit reached: your plan includes {limit} models and {current} are published. This publish would add {requested} new. Delete a model or upgrade the plan to publish.' },
+  'table.detail.modelQuotaPlans': { tr: 'Planları gör', en: 'See plans' },
   'table.detail.compileFailed': { tr: 'Model derlenemedi ({count} hata). Hatalı kolonları düzeltip yeniden yayınlayın:', en: 'The model could not be compiled ({count} errors). Fix the columns below and publish again:' },
   'table.detail.compileOutsideModel': { tr: 'Model dışı', en: 'Outside a model' },
   'table.detail.publishServerError': { tr: 'Yayınlama sırasında sunucu hatası oluştu.', en: 'A server error occurred while publishing.' },
