@@ -1,26 +1,8 @@
-.dialog-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-4);
-  z-index: 1000;
-}
-
-/* The grid scrolls within itself; the header, search and buttons stay fixed. */
 .dialog-panel {
   display: flex;
   flex-direction: column;
-  width: 100%;
+  overflow-y: visible;   // the body scrolls, not the panel
   max-width: 640px;
-  max-height: calc(100vh - 2 * var(--space-4));
-  max-height: calc(100dvh - 2 * var(--space-4));
-  overscroll-behavior: contain;
-  box-shadow: var(--elev-high);
 }
 
 .picker-body {
@@ -95,18 +77,4 @@
   padding: var(--space-6);
   text-align: center;
   color: var(--muted);
-}
-
-/* The global .panel-actions rule is nested inside .panel-head — in a dialog the component provides the padding (see confirm-dialog). */
-.dialog-panel .panel-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-6) var(--space-5);
-  border-top: 1px solid var(--border-soft);
-  flex-wrap: wrap;
-
-  @media (max-width: 768px) {
-    padding: var(--space-4);
-  }
 }

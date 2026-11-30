@@ -1,27 +1,3 @@
-.dialog-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-4);
-  z-index: 1000;
-}
-
-.dialog-panel {
-  width: 100%;
-  max-width: 480px;
-  max-height: calc(100vh - 2 * var(--space-4));
-  /* dvh = visible area; on mobile vh also counts the browser bars and the bottom buttons get cut off */
-  max-height: calc(100dvh - 2 * var(--space-4));
-  overscroll-behavior: contain;
-  overflow-y: auto;
-  box-shadow: var(--elev-high);
-}
-
 /* "\n\n" in the message is kept as a paragraph gap (the draft deactivation text uses it) */
 .dialog-message {
   white-space: pre-line;
@@ -56,21 +32,5 @@
 
   li {
     margin-bottom: 2px;
-  }
-}
-
-/* The global `.panel-actions` rule is nested inside `.panel-head` (styles.scss); here it is
-   a sibling of `.panel-body`, so it never applies — the component must provide the padding.
-   Horizontal value `--space-6`: aligns with `.panel-head` and `.panel-body`. */
-.dialog-panel .panel-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-6) var(--space-5);
-  border-top: 1px solid var(--border-soft);
-  flex-wrap: wrap;
-
-  @media (max-width: 768px) {
-    padding: var(--space-4);
   }
 }

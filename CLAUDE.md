@@ -440,6 +440,7 @@ tasarım sistemi kullanır (artık açık/koyu tema desteği dahil). Detaylar i�
 - Etiket: `.badge` (+ `-success/-warn/-danger/-meta`), `.eyebrow`
 - Bildirim: `.alert` (+ `-success/-danger/-warn/-info`)
 - Yardımcı: `.spinner`, `.empty-state`, `.stack`, `.flow`, `.cluster`, `.sr-only`
+- Diyalog: `.dialog-overlay` > `.dialog-panel` · Sekme: `.tab-bar` / `.tab-btn` / `.tab-badge` · Breadcrumb: `.detail-breadcrumb` / `.bc-*` · `.clickable-row`, `.conflict-band`, `.drag-ghost` — bileşende yeniden TANIMLANMAZ, yalnız fark yazılır
 
 ### Layout
 - CSS Grid (`display: grid`) — Bootstrap grid yok

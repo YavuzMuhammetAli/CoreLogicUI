@@ -1,27 +1,5 @@
 /* ── Role detail page ── */
 
-.detail-breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--muted);
-  margin-bottom: var(--space-5);
-}
-
-.bc-link {
-  color: var(--accent);
-  text-decoration: none;
-  &:hover { text-decoration: underline; }
-}
-
-.bc-sep { color: var(--border); }
-
-.bc-current {
-  font-weight: 700;
-  color: var(--fg);
-}
-
 /* Create new role form */
 .new-role-form {
   display: flex;
@@ -117,63 +95,12 @@
   gap: var(--space-3);
 }
 
-/* ── Tab bar (Users / Permitted models) ── */
-/* Same token-based pattern as model-detail.component.scss */
+/* ── Tab bar (Users / Permitted models): global, without the warm strip ── */
 
 .tab-bar {
-  display: flex;
-  gap: 0;
-  border-bottom: 2px solid var(--border-soft);
   margin-bottom: var(--space-4);
-  overflow-x: auto;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar { display: none; }
-}
-
-.tab-btn {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--muted);
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -2px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
-
-  &:hover {
-    color: var(--fg);
-  }
-
-  &--active {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-  }
-
-  &:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-}
-
-.tab-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  font-size: 11px;
-  font-weight: 700;
-  border-radius: 9px;
-  background: var(--accent);
-  color: #fff;
+  background: none;
+  padding: 0;
 }
 
 .tab-panel {

@@ -1,28 +1,3 @@
-/* ── Breadcrumb ────────────────────────────────────────────────────────────── */
-
-.detail-breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--muted);
-  margin-bottom: var(--space-5);
-}
-
-.bc-link {
-  color: var(--accent);
-  text-decoration: none;
-  &:hover { text-decoration: underline; }
-}
-
-.bc-sep { color: var(--border); }
-
-.bc-current {
-  font-weight: 700;
-  color: var(--fg);
-}
-
 /* ── Parent record panel ───────────────────────────────────────────────────── */
 
 .record-panel {
@@ -42,74 +17,6 @@
 
 .children-panel {
   overflow: visible;
-}
-
-.tab-bar {
-  display: flex;
-  gap: 0;
-  border-bottom: 2px solid var(--border-soft);
-  background: var(--surface-warm);
-  padding: 0 var(--space-4);
-  /* Three badged tabs do not fit on a phone: tabs that cannot wrap scroll horizontally
-     (previously the whole page scrolled sideways because .children-panel did not clip) */
-  overflow-x: auto;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar { display: none; }
-}
-
-.tab-btn {
-  display: flex;
-  flex-shrink: 0;
-  white-space: nowrap;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--muted);
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -2px;
-  /* G1: the tabs now really switch (Columns / Relationships) */
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color var(--motion-fast) var(--ease-standard),
-              border-color var(--motion-fast) var(--ease-standard);
-
-  &:hover {
-    color: var(--fg);
-  }
-
-  &:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-
-  &--active {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-  }
-}
-
-.tab-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  font-size: 11px;
-  font-weight: 700;
-  border-radius: 9px;
-  background: var(--accent);
-  color: #fff;
-
-  /* If there is a validation error, the badge on the relationships tab turns red. */
-  &--danger {
-    background: var(--danger);
-  }
 }
 
 .tab-panel {
@@ -179,28 +86,8 @@
 
 /* ── Column popup (modal) ──────────────────────────────────────────────────── */
 
-.dialog-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-4);
-  z-index: 1000;
-}
-
 .dialog-panel {
-  width: 100%;
   max-width: 560px;
-  max-height: calc(100vh - 2 * var(--space-4));
-  /* dvh = visible area; on mobile vh also counts the browser bars and the bottom buttons get cut off */
-  max-height: calc(100dvh - 2 * var(--space-4));
-  overscroll-behavior: contain;
-  overflow-y: auto;
-  box-shadow: var(--elev-high);
 }
 
 /* Unsaved sub-model drafts — set apart from the existing sub-model table */
@@ -223,20 +110,9 @@
    `.panel-body`, so the component must give the padding — otherwise the buttons stick to the
    panel edge. The horizontal value is aligned with `.panel-head`/`.panel-body`. */
 .dialog-panel .panel-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-6) var(--space-5);
-  border-top: 1px solid var(--border-soft);
-  flex-wrap: wrap;
-  /* Keep Save/Cancel visible on a long form (same as record-form-dialog) */
   position: sticky;
   bottom: 0;
   background: var(--surface);
-
-  @media (max-width: 768px) {
-    padding: var(--space-4);
-  }
 }
 
 /* ── Column popup: allowed types of the file column ──────────────────────────── */

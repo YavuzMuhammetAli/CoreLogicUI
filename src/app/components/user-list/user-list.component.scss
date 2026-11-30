@@ -2,7 +2,6 @@
    only a few helper classes specific to this screen live here. */
 
 .clickable-row {
-  cursor: pointer;
   transition: background var(--motion-fast) var(--ease-standard);
 
   &:hover {

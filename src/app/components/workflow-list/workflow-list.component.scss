@@ -29,16 +29,6 @@
   color: var(--fg-2);
 }
 
-// The whole row opens the designer (no View/Edit button).
-.clickable-row {
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
-}
-
 .wf-import { cursor: pointer; }
 .wf-import--busy { opacity: 0.6; pointer-events: none; }
 .wf-import:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }

@@ -9,42 +9,17 @@
 }
 
 .dialog-overlay {
-  position: fixed;
-  inset: 0;
   background: rgba(15, 23, 42, 0.5);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-4);
 }
 
 .dialog-panel {
-  width: 100%;
   max-width: 860px;
-  max-height: calc(100vh - 2 * var(--space-4));
-  /* dvh = visible area; on mobile vh also counts the browser bars and the bottom buttons get cut off */
-  max-height: calc(100dvh - 2 * var(--space-4));
-  overscroll-behavior: contain;
-  overflow-y: auto;
-  box-shadow: var(--elev-high);
 }
 
 .dialog-panel .panel-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-6) var(--space-5);
-  border-top: 1px solid var(--border-soft);
   position: sticky;
   bottom: 0;
   background: var(--surface);
-  flex-wrap: wrap;
-
-  @media (max-width: 768px) {
-    padding: var(--space-4);
-  }
 }
 
 .record-dialog-title-wrap {
@@ -75,28 +50,19 @@
   padding-top: var(--space-4);
 }
 
+// Lighter tab variant: only the differences from the global tab bar (styles.scss).
 .tab-bar {
-  display: flex;
+  padding: 0;
+  background: none;
   gap: var(--space-1);
   border-bottom: 1px solid var(--border);
-  overflow-x: auto;
 }
 
 .tab-btn {
+  margin-bottom: 0;
   display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
   background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  color: var(--muted);
-  font-size: var(--text-sm);
   font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color var(--motion-fast) var(--ease-standard),
-              border-color var(--motion-fast) var(--ease-standard);
 
   &:hover { color: var(--fg-2); }
 
@@ -107,9 +73,11 @@
 }
 
 .tab-badge {
+  display: inline;
+  min-width: 0;
+  height: auto;
   font-family: var(--font-mono);
   font-size: 10px;
-  font-weight: 700;
   padding: 1px var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--surface-warm);
@@ -163,16 +131,6 @@
 .select-cell {
   width: 40px;
   text-align: center;
-}
-
-/* The whole row opens the edit layer — the action buttons were removed. */
-.clickable-row {
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
 }
 
 tr.row-selected td {

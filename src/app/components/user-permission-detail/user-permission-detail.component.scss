@@ -1,27 +1,5 @@
 /* ── User permission detail page ── */
 
-.detail-breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--muted);
-  margin-bottom: var(--space-5);
-}
-
-.bc-link {
-  color: var(--accent);
-  text-decoration: none;
-  &:hover { text-decoration: underline; }
-}
-
-.bc-sep { color: var(--border); }
-
-.bc-current {
-  font-weight: 700;
-  color: var(--fg);
-}
-
 /* Right panel header subtext */
 .perm-subtitle {
   font-size: var(--text-sm);

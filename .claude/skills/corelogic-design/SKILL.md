@@ -380,6 +380,21 @@ tablosu, table-detail sütun tablosu). Flex gerekiyorsa hücrenin **içine** `<s
 <span class="sr-only">Silmek için tıkla</span>
 ```
 
+### Diyalog, Sekme, Breadcrumb ve Diğer Ortak Bloklar
+
+Aşağıdakiler `styles.scss`'te TEK kopyadır; bileşen SCSS'i bunları yeniden tanımlamaz, yalnız farkı yazar
+(ör. `.dialog-panel { max-width: 720px; }`):
+
+- **Diyalog kabuğu:** `.dialog-overlay` > `.panel.dialog-panel` (> `.panel-head` / `.panel-body` / `.panel-actions`).
+  Varsayılan `max-width: 480px`, `z-index: 1000`, gövde `overflow-y: auto`; içi kendi kayan diyalog
+  `overflow-y: visible` ile kapatır.
+- **Sekme çubuğu:** `.tab-bar` > `.tab-btn` (+ `.tab-btn--active`) + `.tab-badge` (+ `--danger`). Hafif varyant
+  (kayıt pop-up'ı, akış tasarımcısı) yalnız farkları override eder.
+- **Breadcrumb:** `.detail-breadcrumb` > `.bc-link` · `.bc-sep` · `.bc-current`.
+- **Tıklanır satır:** `.clickable-row` (imleç + `:focus-visible`); hover rengi ekranda.
+- `.conflict-band` (başkası bu arada kaydetti), `.drag-ghost` (tasarımcıda sürüklenen öğe).
+- SCSS parçaları (`@use`): `shared/_segmented` (segment düğme grubu), `shared/_model-card` (model kartı ızgarası).
+
 ---
 
 ## Layout Desenleri

@@ -1,11 +1,5 @@
 :host {
   display: block;
-  padding: var(--space-6);
-
-  /* On narrow screens .page-content already provides the spacing — double spacing squeezed the content */
-  @media (max-width: 768px) {
-    padding: 0;
-  }
 }
 
 /* Vertical spacing between consecutive panels (.panel has no margin of its own).

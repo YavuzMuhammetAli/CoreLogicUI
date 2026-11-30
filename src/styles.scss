@@ -324,6 +324,113 @@ p { margin: 0; }
   }
 }
 
+/* ---- Dialog (overlay + panel) ----
+   Shared shell of every modal; a dialog component overrides only what differs (max-width, z-index…). */
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  z-index: 1000;
+}
+
+.dialog-panel {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - 2 * var(--space-4));
+  /* dvh = visible area; on mobile vh also counts the browser bars and the bottom buttons get cut off */
+  max-height: calc(100dvh - 2 * var(--space-4));
+  overscroll-behavior: contain;
+  overflow-y: auto;
+  box-shadow: var(--elev-high);
+}
+
+/* The global `.panel-actions` is nested inside `.panel-head`; in a dialog it is a sibling of `.panel-body`. */
+.dialog-panel .panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-6) var(--space-5);
+  border-top: 1px solid var(--border-soft);
+  flex-wrap: wrap;
+
+  @media (max-width: 768px) {
+    padding: var(--space-4);
+  }
+}
+
+/* ---- Tab bar ----
+   Record, schema, role and parameter screens. A lighter variant (record pop-up, workflow designer)
+   overrides only the differences. */
+.tab-bar {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid var(--border-soft);
+  background: var(--surface-warm);
+  padding: 0 var(--space-4);
+  /* Tabs never wrap; on a phone the bar scrolls sideways instead of the page */
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+}
+
+.tab-btn {
+  display: flex;
+  flex-shrink: 0;
+  white-space: nowrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  cursor: pointer;
+  transition: color var(--motion-fast) var(--ease-standard),
+              border-color var(--motion-fast) var(--ease-standard);
+
+  &:hover {
+    color: var(--fg);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  &--active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+}
+
+.tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+
+  &--danger {
+    background: var(--danger);
+  }
+}
+
 /* ---- Form fields ---- */
 .field {
   display: grid;
@@ -883,6 +990,69 @@ app-icon {
   &:hover {
     color: var(--accent);
   }
+}
+
+/* Detail breadcrumb: list › record (record, schema, role, user and permission screens). */
+.detail-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  margin-bottom: var(--space-5);
+}
+
+.bc-link {
+  color: var(--accent);
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+
+.bc-sep { color: var(--border); }
+
+.bc-current {
+  min-width: 0;
+  font-weight: 700;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+/* Table row that opens a record (click / Enter); hover colours stay with the screen. */
+.clickable-row {
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+}
+
+/* "Someone else saved this meanwhile" band (dashboard, report and record editors). */
+.conflict-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Item that follows the pointer while dragging in the screen and navigation designers. */
+.drag-ghost {
+  position: fixed;
+  z-index: 1000;
+  max-width: 240px;
+  padding: var(--space-1) var(--space-3);
+  overflow: hidden;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #fff;
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--elev-high);
+  pointer-events: none;
 }
 
 .muted-hint {
