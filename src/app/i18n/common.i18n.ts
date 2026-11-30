@@ -27,6 +27,8 @@ export const COMMON_I18N: Translations = {
   'common.add': { tr: 'Ekle', en: 'Add' },
   'common.new': { tr: 'Yeni', en: 'New' },
   'common.close': { tr: 'Kapat', en: 'Close' },
+  'common.reload': { tr: 'Yeniden yükle', en: 'Reload' },
+  'common.definitionConflict': { tr: 'Bu tanım siz düzenlerken başka biri tarafından kaydedildi; değişiklikleriniz kaydedilmedi. Not alın ve yeniden yükleyin.', en: 'Someone else saved this while you were editing; your changes were not saved. Note them and reload.' },
   'common.leaveTitle': { tr: 'Kaydedilmemiş değişiklikler var', en: 'You have unsaved changes' },
   'common.leaveMessage': { tr: 'Bu sayfadan ayrılırsanız yaptığınız değişiklikler kaybolur.', en: 'If you leave this page, your changes will be lost.' },
   'common.leaveConfirm': { tr: 'Kaydetmeden çık', en: 'Leave without saving' },

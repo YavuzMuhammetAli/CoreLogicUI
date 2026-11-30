@@ -445,7 +445,22 @@ export class ReportBuildComponent implements OnInit, HasUnsavedChanges {
     });
   }
 
+  /** Version of the report as loaded (edit mode); sent with the update. */
+  private loadedVersion: string | null = null;
+
+  /** The last save was refused because someone else saved the report (HTTP 409). */
+  conflict = false;
+
+  /** Discards the local edits and loads the report as it is now (the conflict band's action). */
+  reloadAfterConflict(): void {
+    this.conflict = false;
+    this.submitError = null;
+    this.maybeLoadExisting();
+    this.form.markAsPristine();
+  }
+
   private populateForm(report: ReportDefinition): void {
+    this.loadedVersion = report.lastModifiedOn ?? null;
     this.form.patchValue(
       { id: report.id, name: report.name, modelName: report.modelName, chartType: report.chartType },
       { emitEvent: false }
@@ -499,8 +514,9 @@ export class ReportBuildComponent implements OnInit, HasUnsavedChanges {
     // screen doesn't use the ID it is narrowed to the common base type (otherwise the union
     // type breaks .pipe() resolution).
     const request: Observable<ResponseModel> = this.editingId
-      ? this.reportService.update(payload as ReportDefinition)
+      ? this.reportService.update({ ...payload, lastModifiedOn: this.loadedVersion } as ReportDefinition)
       : this.reportService.define(payload);
+    this.conflict = false;
 
     request.pipe(markDirty(this.cdr)).subscribe({
       next: res => {
@@ -512,9 +528,13 @@ export class ReportBuildComponent implements OnInit, HasUnsavedChanges {
           this.submitError = res.message ?? this.languageService.t('report.build.saveFailed');
         }
       },
-      error: (err: { error?: { message?: string } }) => {
+      error: (err: { status?: number; error?: { message?: string } }) => {
         this.saving = false;
-        this.submitError = err?.error?.message ?? this.languageService.t('report.build.serverError');
+        // 409: saved by someone else meanwhile — the band offers a reload instead of overwriting.
+        this.conflict = err?.status === 409;
+        this.submitError = this.conflict
+          ? null
+          : err?.error?.message ?? this.languageService.t('report.build.serverError');
       }
     });
   }

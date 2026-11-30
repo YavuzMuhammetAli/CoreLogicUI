@@ -19,6 +19,11 @@ export interface DashboardDefinition {
   showInNav?: boolean;
   /** Output only: may the current user edit/delete it (creator or admin). */
   canModify?: boolean;
+  /**
+   * Version for optimistic concurrency: sent back on update; the server answers 409 if someone else saved
+   * in the meantime. Output on reads.
+   */
+  lastModifiedOn?: string | null;
 }
 
 /** Matches DashboardWidgetResultDto — an unauthorized/deleted report is not in the widget list. */

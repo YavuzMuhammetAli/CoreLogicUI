@@ -127,6 +127,19 @@ export class DashboardBuildComponent implements OnInit, HasUnsavedChanges {
     });
   }
 
+  /** Version of the dashboard as loaded (edit mode); sent with the update. */
+  private loadedVersion: string | null = null;
+
+  /** The last save was refused because someone else saved the dashboard (HTTP 409). */
+  conflict = false;
+
+  /** Discards the local edits and loads the dashboard as it is now (the conflict band's action). */
+  reloadAfterConflict(): void {
+    this.conflict = false;
+    this.submitError = null;
+    if (this.editId !== null) this.loadDefinition(this.editId);
+  }
+
   /** Edit mode: fills the form and the canvas from the stored definition. */
   private loadDefinition(id: number): void {
     this.loading = true;
@@ -137,6 +150,7 @@ export class DashboardBuildComponent implements OnInit, HasUnsavedChanges {
           this.loadError = res.message ?? this.languageService.t('dashboard.build.loadError');
           return;
         }
+        this.loadedVersion = res.data.lastModifiedOn ?? null;
         this.form.patchValue({ name: res.data.name, showInNav: !!res.data.showInNav });
         this.widgets.set(res.data.widgets.map(w => ({
           ...w,
@@ -296,8 +310,10 @@ export class DashboardBuildComponent implements OnInit, HasUnsavedChanges {
     };
     const editId = this.editId;
     const save$ = editId !== null
-      ? this.dashboardService.update({ ...body, id: editId }).pipe(map(res => ({ ...res, data: editId })))
+      ? this.dashboardService.update({ ...body, id: editId, lastModifiedOn: this.loadedVersion })
+          .pipe(map(res => ({ ...res, data: editId })))
       : this.dashboardService.define(body);
+    this.conflict = false;
 
     save$.pipe(markDirty(this.cdr)).subscribe({
       next: res => {
@@ -309,9 +325,13 @@ export class DashboardBuildComponent implements OnInit, HasUnsavedChanges {
           this.submitError = res.message ?? this.languageService.t('dashboard.build.saveError');
         }
       },
-      error: (err: { error?: { message?: string } }) => {
+      error: (err: { status?: number; error?: { message?: string } }) => {
         this.saving = false;
-        this.submitError = err?.error?.message ?? this.languageService.t('dashboard.build.serverError');
+        // 409: saved by someone else meanwhile — the band offers a reload instead of overwriting.
+        this.conflict = err?.status === 409;
+        this.submitError = this.conflict
+          ? null
+          : err?.error?.message ?? this.languageService.t('dashboard.build.serverError');
       }
     });
   }

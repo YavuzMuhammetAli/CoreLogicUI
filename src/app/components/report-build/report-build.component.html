@@ -297,6 +297,15 @@
       </div>
     }
 
+    @if (conflict) {
+      <div class="alert alert-warn conflict-band" role="alert">
+        <span>{{ 'common.definitionConflict' | t }}</span>
+        <button class="btn btn-secondary btn-sm" type="button" (click)="reloadAfterConflict()">
+          <app-icon name="refresh" size="14" />{{ 'common.reload' | t }}
+        </button>
+      </div>
+    }
+
     @if (submitError) {
       <div class="alert alert-danger" role="alert">{{ submitError }}</div>
     }
