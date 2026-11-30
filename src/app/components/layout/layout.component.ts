@@ -19,6 +19,7 @@ import { WorkflowTaskService } from '../../services/workflow-task.service';
 import { NotificationBellComponent } from '../shared/notification-bell/notification-bell.component';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { markDirty } from '../../utils/change-detection';
+import { closeOnOutsidePointer } from '../../utils/outside-pointer';
 import { userInitials } from '../../utils/user-initials';
 import { computed, signal } from '@angular/core';
 import { IconComponent } from '../shared/icon/icon.component';
@@ -83,9 +84,9 @@ export class LayoutComponent implements OnInit, OnDestroy {
   });
 
   /** Whether the profile dropdown is open. */
-  menuOpen = false;
+  readonly menuOpen = signal(false);
 
-  /** Profile menu wrapper — for the outside-click check */
+  /** Profile menu wrapper — a tap outside it closes the menu. */
   @ViewChild('profileMenuRef') profileMenuRef?: ElementRef<HTMLElement>;
 
   /** Tables with read permission, shown in the regular user's sidebar */
@@ -141,7 +142,9 @@ export class LayoutComponent implements OnInit, OnDestroy {
     public permissionService: PermissionService,
     private publishedModel: PublishedModelService,
     public notificationService: NotificationService
-  ) {}
+  ) {
+    closeOnOutsidePointer(this.menuOpen, () => this.profileMenuRef?.nativeElement, () => this.menuOpen.set(false));
+  }
 
   ngOnInit(): void {
     // Get basic user info from the token (instant, SSR-safe)
@@ -220,39 +223,30 @@ export class LayoutComponent implements OnInit, OnDestroy {
   /* ──────────────── Profile dropdown ──────────────── */
 
   toggleMenu(): void {
-    this.menuOpen = !this.menuOpen;
+    this.menuOpen.update(open => !open);
   }
 
   closeMenu(): void {
-    this.menuOpen = false;
+    this.menuOpen.set(false);
   }
 
-  /** Close the menu when clicking outside the profile menu wrapper */
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    // The check is made only against the .profile-menu-wrap element,
-    // not against the whole layout host — otherwise every click would count as "inside".
-    if (!this.profileMenuRef?.nativeElement.contains(event.target as Node)) {
-      this.menuOpen = false;
-    }
-  }
 
   /** Close the menu (and the open drawer on mobile) with the Escape key */
   @HostListener('document:keydown.escape')
   onEscape(): void {
-    this.menuOpen = false;
+    this.menuOpen.set(false);
     if (this.isMobile()) this.sidebarOpen.set(false);
   }
 
   goToProfile(): void {
-    this.menuOpen = false;
+    this.menuOpen.set(false);
     this.router.navigate(['/profile']);
   }
 
   /* ──────────────── Other ──────────────── */
 
   logout(): void {
-    this.menuOpen = false;
+    this.menuOpen.set(false);
     this.auth.logout().subscribe(() => {
       this.permissionService.clear();
       this.router.navigate(['/login']);

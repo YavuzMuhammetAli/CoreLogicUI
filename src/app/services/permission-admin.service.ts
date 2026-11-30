@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ResponseModel } from '../models/responseModel';
 import { ListResponseModel } from '../models/responseModelList';
-import { AppUser } from '../models/appUser';
 import { ModelPermission } from './permission.service';
 import { DataResponseModel } from '../models/dataResponseModel';
 
@@ -50,23 +49,10 @@ export function toActionInt(p: {
  */
 @Injectable({ providedIn: 'root' })
 export class PermissionAdminService {
-  private readonly userUrl       = `${environment.apiBaseUrl}/User`;
   private readonly permissionUrl = `${environment.apiBaseUrl}/Permission`;
 
   private readonly http = inject(HttpClient);
 
-  /**
-   * Lists all users (including IsAdmin, excluding sensitive fields).
-   * GET /User/getall — requires admin.
-   */
-  getUsers(): Observable<ListResponseModel<AppUser>> {
-    return this.http.get<ListResponseModel<AppUser>>(`${this.userUrl}/getall`);
-  }
-
-  /**
-   * Returns all model permissions of the given user.
-   * GET /Permission/forUser?userId= — requires admin.
-   */
   /**
    * Number of permitted models per user (userId → count) — ONE request.
    * GET /Permission/permittedModelCounts — requires admin.
@@ -75,6 +61,7 @@ export class PermissionAdminService {
     return this.http.get<DataResponseModel<Record<string, number>>>(`${this.permissionUrl}/permittedModelCounts`);
   }
 
+  /** All model permissions of the user. GET /Permission/forUser — requires admin. */
   getUserPermissions(userId: number): Observable<ListResponseModel<ModelPermission>> {
     return this.http.get<ListResponseModel<ModelPermission>>(
       `${this.permissionUrl}/forUser`,
@@ -92,19 +79,6 @@ export class PermissionAdminService {
       `${this.permissionUrl}/set`,
       null,
       { params: { userId: userId.toString(), modelName, action: action.toString() } }
-    );
-  }
-
-  /**
-   * Grants (isAdmin=true) or removes (isAdmin=false) the 'admin' role for the user.
-   * The change takes effect in the user's next JWT session.
-   * POST /User/setAdmin — requires admin.
-   */
-  setAdmin(userId: number, isAdmin: boolean): Observable<ResponseModel> {
-    return this.http.post<ResponseModel>(
-      `${this.userUrl}/setAdmin`,
-      null,
-      { params: { userId: userId.toString(), isAdmin: isAdmin.toString() } }
     );
   }
 }

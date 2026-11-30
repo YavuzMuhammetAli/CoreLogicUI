@@ -26,7 +26,7 @@ import {
   identifierErrorMessage, identifierValidator, sanitizeIdentifierInputEvent
 } from '../../utils/identifier';
 import { MIN_FILE_LIMIT_MB, fileLimitMbValidator, isFileType, maxFileMbFor } from '../../utils/file-size';
-import { isTextColumn } from '../../utils/column-rules';
+import { NUMERIC_COLUMN_TYPES, isTextColumn } from '../../utils/column-rules';
 import { IconComponent } from '../shared/icon/icon.component';
 
 /** Maximum model tree depth (root = 1). */
@@ -121,8 +121,6 @@ export class ModelNodeComponent implements OnChanges, OnDestroy {
     { value: 'file',   label: 'File' }
   ];
 
-  /** Types for which numeric rule fields (Min/Max) are shown. */
-  private readonly numericTypes = new Set(['int', 'long', 'short', 'byte', 'decimal', 'double', 'float']);
 
   /** lookupTargetTable → column names of the target table (for choosing the display column, lazy-loaded). */
   lookupColumnsByTable: Partial<Record<string, string[]>> = {};
@@ -197,7 +195,7 @@ export class ModelNodeComponent implements OnChanges, OnDestroy {
 
   /** Whether a column's numeric Min/Max rule fields are shown. */
   isNumericType(dataType: string): boolean {
-    return this.numericTypes.has(dataType);
+    return NUMERIC_COLUMN_TYPES.has(dataType);
   }
 
   /**

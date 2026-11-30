@@ -14,7 +14,8 @@ interface TrailEntry {
   edge: string | null;
 }
 
-function dataOf(event: WorkflowEvent): Record<string, unknown> {
+/** Parsed `dataJson` of an event; {} when empty or unreadable. */
+export function dataOf(event: WorkflowEvent): Record<string, unknown> {
   if (!event.dataJson) return {};
   try {
     const parsed: unknown = JSON.parse(event.dataJson);

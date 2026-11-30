@@ -8,6 +8,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { PermissionAdminService, toActionInt } from '../../services/permission-admin.service';
+import { UserAdminService } from '../../services/user-admin.service';
 import { PublishedModelService, PublishedModel } from '../../services/published-model.service';
 import { AppUser } from '../../models/appUser';
 import { ModelPermission } from '../../services/permission.service';
@@ -64,6 +65,7 @@ export class UserPermissionDetailComponent implements OnInit, HasUnsavedChanges 
 
   private readonly route        = inject(ActivatedRoute);
   private readonly adminService = inject(PermissionAdminService);
+  private readonly userAdmin = inject(UserAdminService);
   private readonly modelService = inject(PublishedModelService);
   private readonly languageService = inject(LanguageService);
 
@@ -138,7 +140,7 @@ export class UserPermissionDetailComponent implements OnInit, HasUnsavedChanges 
     this.userLoading.set(true);
     this.userError.set('');
 
-    this.adminService.getUsers().pipe(markDirty(this.cdr)).subscribe({
+    this.userAdmin.getUsers().pipe(markDirty(this.cdr)).subscribe({
       next: res => {
         if (!res.success) {
           this.userError.set(res.message);
@@ -171,7 +173,7 @@ export class UserPermissionDetailComponent implements OnInit, HasUnsavedChanges 
     this.adminSaving.set(true);
     this.adminMsg.set('');
 
-    this.adminService.setAdmin(user.id, makeAdmin).pipe(markDirty(this.cdr)).subscribe({
+    this.userAdmin.setAdmin(user.id, makeAdmin).pipe(markDirty(this.cdr)).subscribe({
       next: res => {
         this.adminMsg.set(res.message);
         this.adminMsgType.set(res.success ? 'success' : 'danger');

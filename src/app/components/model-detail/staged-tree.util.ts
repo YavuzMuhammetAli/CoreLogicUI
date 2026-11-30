@@ -3,7 +3,7 @@ import { DynamicTreeNodeDto, PublishedColumn } from '../../services/published-mo
 import { PublishedColumnSchema, PublishedTableSchema } from '../../services/published-table.service';
 import { fieldValue, sanitizePayload } from '../model-data/model-data.util';
 import { isFileType, maxFileSizeValidator } from '../../utils/file-size';
-import { isTextColumn } from '../../utils/column-rules';
+import { NUMERIC_COLUMN_TYPES, isTextColumn } from '../../utils/column-rules';
 import { isColumnRequired } from '../../utils/record-field/column-required';
 
 /** Dynamic table row — field name → value. */
@@ -229,7 +229,7 @@ export function validatorsFor(
     }
   }
 
-  if (NUMERIC_TYPES.has(col.dataType)) {
+  if (NUMERIC_COLUMN_TYPES.has(col.dataType)) {
     if (rule.min != null) validators.push(Validators.min(rule.min));
     if (rule.max != null) validators.push(Validators.max(rule.max));
   }
@@ -237,4 +237,3 @@ export function validatorsFor(
   return validators;
 }
 
-const NUMERIC_TYPES = new Set(['int', 'long', 'short', 'byte', 'decimal', 'double', 'float']);

@@ -8,6 +8,7 @@ import { forkJoin } from 'rxjs';
 
 import { RoleAdminService } from '../../services/role-admin.service';
 import { PermissionAdminService, toActionInt } from '../../services/permission-admin.service';
+import { UserAdminService } from '../../services/user-admin.service';
 import { PublishedModelService, PublishedModel } from '../../services/published-model.service';
 import { DashboardService } from '../../services/dashboard.service';
 import { Role } from '../../models/role';
@@ -77,6 +78,7 @@ export class RoleDetailComponent implements OnInit, HasUnsavedChanges {
   private readonly router       = inject(Router);
   private readonly roleService  = inject(RoleAdminService);
   private readonly adminService = inject(PermissionAdminService);
+  private readonly userAdmin = inject(UserAdminService);
   private readonly modelService = inject(PublishedModelService);
   private readonly dashboardService = inject(DashboardService);
   private readonly languageService  = inject(LanguageService);
@@ -289,7 +291,7 @@ export class RoleDetailComponent implements OnInit, HasUnsavedChanges {
   }
 
   private loadAllUsers(): void {
-    this.adminService.getUsers().pipe(markDirty(this.cdr)).subscribe({
+    this.userAdmin.getUsers().pipe(markDirty(this.cdr)).subscribe({
       next: res => this.allUsers.set(res.success ? (res.data ?? []) : []),
       error: () => {}
     });

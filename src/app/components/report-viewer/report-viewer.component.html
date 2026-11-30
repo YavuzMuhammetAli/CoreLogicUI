@@ -40,11 +40,11 @@
     <div class="panel-head">
       <h3>{{ 'report.viewer.export' | t }}</h3>
       <div class="panel-actions">
-        <button class="btn btn-secondary btn-sm" type="button" (click)="exportExcel()" [disabled]="exporting() !== null">
+        <button class="btn btn-secondary btn-sm" type="button" (click)="export('excel')" [disabled]="exporting() !== null">
           @if (exporting() === 'excel') { <span class="spinner" aria-hidden="true"></span> } @else { <app-icon name="table_view" size="14" /> }
           {{ 'report.viewer.exportExcel' | t }}
         </button>
-        <button class="btn btn-secondary btn-sm" type="button" (click)="exportPdf()" [disabled]="exporting() !== null">
+        <button class="btn btn-secondary btn-sm" type="button" (click)="export('pdf')" [disabled]="exporting() !== null">
           @if (exporting() === 'pdf') { <span class="spinner" aria-hidden="true"></span> } @else { <app-icon name="picture_as_pdf" size="14" /> }
           {{ 'report.viewer.exportPdf' | t }}
         </button>
@@ -82,28 +82,21 @@
 
       <!-- Pagination: only in table view. The server returns total in every response. -->
       @if (isTableView() && (res.total ?? 0) > res.rows.length) {
-        <div class="table-pager cluster">
-          <span class="pager-info">
+        <div class="table-footer">
+          <span class="eyebrow">
             {{ 'report.viewer.pagerInfo' | t:{ page: pageIndex(), pages: totalPages(), total: res.total ?? 0 } }}
           </span>
 
-          <label class="pager-size">
-            {{ 'model.data.pageSizeLabel' | t }}
-            <select class="input" [value]="pageSize()" (change)="onPageSizeChange($any($event.target).value)">
+          <app-pager [page]="pageIndex()" [totalPages]="totalPages()" (pageChange)="goToPage($event)" />
+
+          <div class="page-size-selector">
+            <label class="sr-only" for="reportPageSize">{{ 'model.data.pageSizeLabel' | t }}</label>
+            <select id="reportPageSize" [value]="pageSize()" (change)="onPageSizeChange($any($event.target).value)">
               @for (size of pageSizeOptions; track size) {
                 <option [value]="size">{{ size }}</option>
               }
             </select>
-          </label>
-
-          <button class="btn btn-secondary btn-sm" type="button"
-                  [disabled]="pageIndex() <= 1" (click)="goToPage(1)" [attr.aria-label]="'report.viewer.firstPage' | t"><app-icon name="first_page" size="14" /></button>
-          <button class="btn btn-secondary btn-sm" type="button"
-                  [disabled]="pageIndex() <= 1" (click)="goToPage(pageIndex() - 1)" [attr.aria-label]="'report.viewer.prevPage' | t"><app-icon name="chevron_left" size="14" /></button>
-          <button class="btn btn-secondary btn-sm" type="button"
-                  [disabled]="pageIndex() >= totalPages()" (click)="goToPage(pageIndex() + 1)" [attr.aria-label]="'report.viewer.nextPage' | t"><app-icon name="chevron_right" size="14" /></button>
-          <button class="btn btn-secondary btn-sm" type="button"
-                  [disabled]="pageIndex() >= totalPages()" (click)="goToPage(totalPages())" [attr.aria-label]="'report.viewer.lastPage' | t"><app-icon name="last_page" size="14" /></button>
+          </div>
         </div>
       }
     } @else {

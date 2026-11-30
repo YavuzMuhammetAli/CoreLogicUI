@@ -159,6 +159,7 @@ export class UserDetailComponent implements HasUnsavedChanges {
           email:     found.email,
           isAdmin:   found.isAdmin
         });
+        this.form.markAsPristine();   // saved values: leaving no longer asks
       },
       error: (err: { error?: { message?: string } }) => {
         this.loading.set(false);

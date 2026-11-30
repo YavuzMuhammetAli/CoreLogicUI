@@ -39,6 +39,7 @@ import {
 import { hideListColumn, moveColumnBy, setColumnWidth } from './designer/list-layout.commands';
 import { IconComponent } from '../shared/icon/icon.component';
 import { IssuePanelItem, IssuesPanelComponent } from '../shared/issues-panel/issues-panel.component';
+import { LeaveConfirmation } from '../../utils/leave-confirmation';
 
 const EMPTY_FORM: FormLayout = { schemaVersion: 1, tabs: [], hiddenColumns: [] };
 const EMPTY_LIST: ListLayout = { schemaVersion: 1, columns: [] };
@@ -122,8 +123,7 @@ export class ScreenDesignerComponent implements HasUnsavedChanges {
 
   readonly confirmDiscard = signal(false);
   readonly confirmReset = signal(false);
-  readonly confirmLeave = signal(false);
-  private resolveLeave: ((leave: boolean) => void) | null = null;
+  readonly leave = new LeaveConfirmation();
   /** Request to switch to another design while dirty — awaits confirmation. */
   readonly pendingSwitch = signal<{ id: number | null } | null>(null);
   /** Variant dialog: a new design or the selected variant's settings. */
@@ -663,7 +663,7 @@ export class ScreenDesignerComponent implements HasUnsavedChanges {
 
   @HostListener('document:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
-    if (this.confirmDiscard() || this.confirmReset() || this.confirmLeave() || this.pendingSwitch()
+    if (this.confirmDiscard() || this.confirmReset() || this.leave.open() || this.pendingSwitch()
       || this.variantDialog() || this.loading()) return;
     const command = screenCommandFor(event);
     if (!command) return;
@@ -726,15 +726,7 @@ export class ScreenDesignerComponent implements HasUnsavedChanges {
   // ─── Leaving ───────────────────────────────────────────────────────────────
 
   canLeave(): boolean | Promise<boolean> {
-    if (!this.anyDirty()) return true;
-    this.confirmLeave.set(true);
-    return new Promise<boolean>(resolve => { this.resolveLeave = resolve; });
-  }
-
-  answerLeave(leave: boolean): void {
-    this.confirmLeave.set(false);
-    this.resolveLeave?.(leave);
-    this.resolveLeave = null;
+    return this.leave.ask(this.anyDirty());
   }
 
   @HostListener('window:beforeunload', ['$event'])

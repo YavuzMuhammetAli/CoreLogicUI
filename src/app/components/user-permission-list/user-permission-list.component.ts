@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 
 import { PermissionAdminService } from '../../services/permission-admin.service';
+import { UserAdminService } from '../../services/user-admin.service';
 import { AppUser } from '../../models/appUser';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { LanguageService } from '../../services/language.service';
@@ -33,6 +34,8 @@ export class UserPermissionListComponent implements OnInit {
   loading   = signal(true);
   loadError = signal('');
 
+  private readonly userAdmin = inject(UserAdminService);
+
   constructor(private adminService: PermissionAdminService) {}
 
   ngOnInit(): void {
@@ -43,7 +46,7 @@ export class UserPermissionListComponent implements OnInit {
     this.loading.set(true);
     this.loadError.set('');
 
-    this.adminService.getUsers().pipe(markDirty(this.cdr)).subscribe({
+    this.userAdmin.getUsers().pipe(markDirty(this.cdr)).subscribe({
       next: res => {
         if (!res.success) {
           this.rows.set([]);

@@ -16,6 +16,15 @@ describe('LeaveConfirmation', () => {
     expect(leave.open()).toBeFalse();
   });
 
+  it('answers a still-open question with "stay" when asked again', async () => {
+    const leave = new LeaveConfirmation();
+    const first = leave.ask(true) as Promise<boolean>;
+    leave.ask(true);
+
+    expect(await first).toBeFalse();
+    expect(leave.open()).toBeTrue();
+  });
+
   it('skips exactly one navigation after skipNext', () => {
     const leave = new LeaveConfirmation();
     leave.skipNext();

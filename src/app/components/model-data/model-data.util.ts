@@ -6,6 +6,7 @@
 
 import { PublishedColumn } from '../../services/published-model.service';
 import { isFileRef } from '../../utils/record-file';
+import { downloadBlob } from '../../utils/download';
 
 type DataRow = Record<string, unknown>;
 
@@ -222,16 +223,6 @@ export function rowVal(row: DataRow, key: string): string {
 /** Downloads the file with its original name (or a name guessed from magic bytes) */
 export function downloadFile(b64: string, colName: string, fileNames: Record<string, string> = {}): void {
   const fileName = fileNames[colName] ?? `${colName}${extFromBase64(b64)}`;
-  const byteChars = atob(b64);
-  const bytes = new Uint8Array(byteChars.length);
-  for (let i = 0; i < byteChars.length; i++) {
-    bytes[i] = byteChars.charCodeAt(i);
-  }
-  const blob = new Blob([bytes], { type: 'application/octet-stream' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  a.click();
-  URL.revokeObjectURL(url);
+  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  downloadBlob(new Blob([bytes], { type: 'application/octet-stream' }), fileName);
 }

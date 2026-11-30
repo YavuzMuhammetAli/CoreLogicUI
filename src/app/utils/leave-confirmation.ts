@@ -19,6 +19,8 @@ export class LeaveConfirmation {
     }
     if (!dirty) return true;
 
+    // A question left unanswered (two navigations in a row) counts as "stay".
+    this.resolve?.(false);
     this.open.set(true);
     return new Promise<boolean>(resolve => { this.resolve = resolve; });
   }

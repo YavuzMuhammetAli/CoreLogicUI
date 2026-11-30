@@ -253,7 +253,7 @@
               class="user-chip"
               type="button"
               (click)="toggleMenu(); $event.stopPropagation()"
-              [attr.aria-expanded]="menuOpen"
+              [attr.aria-expanded]="menuOpen()"
               aria-haspopup="menu"
               [attr.aria-label]="'layout.openProfileMenuAria' | t">
 
@@ -272,11 +272,11 @@
               </div>
 
               <!-- Chevron icon -->
-              <app-icon name="keyboard_arrow_down" size="16" class="menu-chevron" [class.open]="menuOpen" />
+              <app-icon name="keyboard_arrow_down" size="16" class="menu-chevron" [class.open]="menuOpen()" />
             </button>
 
             <!-- Dropdown panel -->
-            @if (menuOpen) {
+            @if (menuOpen()) {
               <div
                 class="profile-dropdown"
                 role="menu"

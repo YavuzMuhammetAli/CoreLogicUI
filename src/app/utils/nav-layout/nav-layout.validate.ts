@@ -2,6 +2,7 @@ import {
   NAV_LIMITS, NAV_PAGES, NavFacts, NavIssue, NavIssueCode, NavIssueSeverity, NavValidationMode
 } from './nav-layout.model';
 import { utf8Length } from '../screen-layout/screen-layout.validate';
+import { JsonObject, UNREADABLE, isObject, optBool, optString, requireArray, requireObject } from '../json-guard';
 
 /**
  * Navigation document validation — PURE.
@@ -72,41 +73,8 @@ export function validateNavLayout(input: unknown, facts: NavFacts | null, mode: 
 
 // ─── Internal details ───────────────────────────────────────────────────────
 
-const UNREADABLE = Symbol('unreadable');
-
-type JsonObject = Record<string, unknown>;
-
 function only(code: NavIssueCode, mode: NavValidationMode): NavIssue {
   return { code, severity: navSeverityOf(code, mode) };
-}
-
-function isObject(value: unknown): value is JsonObject {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function requireObject(value: unknown): JsonObject {
-  if (!isObject(value)) throw UNREADABLE;
-  return value;
-}
-
-function requireArray(obj: JsonObject, name: string): unknown[] {
-  const value = obj[name];
-  if (!Array.isArray(value)) throw UNREADABLE;
-  return value;
-}
-
-function optString(obj: JsonObject, name: string): string | null {
-  const value = obj[name];
-  if (value === undefined || value === null) return null;
-  if (typeof value !== 'string') throw UNREADABLE;
-  return value;
-}
-
-function optBool(obj: JsonObject, name: string): boolean | null {
-  const value = obj[name];
-  if (value === undefined || value === null) return null;
-  if (typeof value !== 'boolean') throw UNREADABLE;
-  return value;
 }
 
 function isPositiveInteger(value: unknown): value is number {

@@ -4,6 +4,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { firstValueFrom, toArray } from 'rxjs';
 import { AiService } from './ai.service';
 import { AiStreamEvent } from '../models/ai.model';
+import { LanguageService } from './language.service';
 
 /**
  * Parsing the AI SSE stream.
@@ -105,7 +106,7 @@ describe('AiService.streamChat', () => {
   });
 
   it('adds the language header itself because the interceptors are bypassed, carries no token', async () => {
-    localStorage.setItem('lang', 'en');
+    TestBed.inject(LanguageService).lang.set('en');
     fetchSpy.and.resolveTo(sse('event: done\ndata: {}\n\n'));
 
     await collect();

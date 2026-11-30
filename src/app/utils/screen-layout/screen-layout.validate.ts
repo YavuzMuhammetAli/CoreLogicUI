@@ -2,6 +2,7 @@ import {
   LAYOUT_LIMITS, GRID_COLUMNS, LayoutColumnFact, LayoutIssue, LayoutIssueCode, LayoutIssueSeverity,
   LayoutValidationMode, ScreenViewType
 } from './screen-layout.model';
+import { JsonObject, UNREADABLE, isObject, optBool, optString, requireArray, requireObject } from '../json-guard';
 
 /**
  * Layout document validation — PURE.
@@ -85,42 +86,8 @@ export function utf8Length(text: string): number {
 
 // ─── Internal details ───────────────────────────────────────────────────────
 
-/** The moment the document is found unreadable — the single issue "unreadable" is returned. */
-const UNREADABLE = Symbol('unreadable');
-
-type JsonObject = Record<string, unknown>;
-
 function only(code: LayoutIssueCode, mode: LayoutValidationMode): LayoutIssue {
   return { code, severity: severityOf(code, mode) };
-}
-
-function isObject(value: unknown): value is JsonObject {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function requireObject(value: unknown): JsonObject {
-  if (!isObject(value)) throw UNREADABLE;
-  return value;
-}
-
-function requireArray(obj: JsonObject, name: string): unknown[] {
-  const value = obj[name];
-  if (!Array.isArray(value)) throw UNREADABLE;
-  return value;
-}
-
-function optString(obj: JsonObject, name: string): string | null {
-  const value = obj[name];
-  if (value === undefined || value === null) return null;
-  if (typeof value !== 'string') throw UNREADABLE;
-  return value;
-}
-
-function optBool(obj: JsonObject, name: string): boolean {
-  const value = obj[name];
-  if (value === undefined || value === null) return false;
-  if (typeof value !== 'boolean') throw UNREADABLE;
-  return value;
 }
 
 function optStringArray(obj: JsonObject, name: string): string[] {

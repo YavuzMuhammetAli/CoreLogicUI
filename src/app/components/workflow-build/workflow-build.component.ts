@@ -73,6 +73,7 @@ import { WORKFLOW_TEMPLATES, WorkflowTemplate } from '../../utils/workflow/workf
 import { packageFileName, serializePackage, toPackage } from '../../utils/workflow/workflow-package';
 import { downloadText } from '../../utils/download';
 import { IconComponent } from '../shared/icon/icon.component';
+import { LeaveConfirmation } from '../../utils/leave-confirmation';
 
 type TabId = 'steps' | 'canvas' | 'trigger';
 
@@ -173,8 +174,7 @@ export class WorkflowBuildComponent implements OnInit, HasUnsavedChanges {
   readonly identityCamera = IDENTITY_CAMERA;
 
   /** Is the "Kaydetmeden ayrıl?" (Leave without saving?) question open; resolver of the guard waiting for the answer. */
-  readonly leaveConfirm = signal(false);
-  private leaveResolver: ((leave: boolean) => void) | null = null;
+  readonly leave = new LeaveConfirmation();
 
   /** Open step pop-up; null when closed. */
   readonly stepDialog = signal<StepDialogState | null>(null);
@@ -993,22 +993,7 @@ export class WorkflowBuildComponent implements OnInit, HasUnsavedChanges {
 
   /** The route guard asks: if there are unsaved changes the user is asked to confirm. */
   canLeave(): boolean | Promise<boolean> {
-    if (!this.store.dirty()) return true;
-
-    // If the previous question went unanswered (two navigations in a row) it counts as "stay".
-    this.leaveResolver?.(false);
-    return new Promise<boolean>(resolve => {
-      this.leaveResolver = resolve;
-      this.leaveConfirm.set(true);
-      this.cdr.markForCheck();
-    });
-  }
-
-  resolveLeave(leave: boolean): void {
-    this.leaveConfirm.set(false);
-    const resolve = this.leaveResolver;
-    this.leaveResolver = null;
-    resolve?.(leave);
+    return this.leave.ask(this.store.dirty());
   }
 
   /** Tab close / reload does not pass through the route guard; the browser's own warning is requested. */
@@ -1191,7 +1176,7 @@ export class WorkflowBuildComponent implements OnInit, HasUnsavedChanges {
    */
   @HostListener('document:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
-    if (this.stepDialog() || this.leaveConfirm() || isTypingTarget(event.target)) return;
+    if (this.stepDialog() || this.leave.open() || isTypingTarget(event.target)) return;
 
     const action = commandFor(event);
     if (!action) return;

@@ -72,8 +72,7 @@ export class AiService {
    * `fetch` is used instead of HttpClient: `EventSource` cannot POST or add
    * headers, and HttpClient does not stream the response (it waits for completion). The
    * cost is that the request BYPASSES the interceptor chain — so the
-   * Authorization and Accept-Language headers are added here by hand
-   * (same keys as auth.interceptor.ts / language.interceptor.ts).
+   * Accept-Language header is added here by hand (the session cookie goes by itself).
    *
    * When the subscription is torn down the request is aborted (AbortController), so
    * the server-side stream also closes when the user leaves the page.
@@ -147,16 +146,11 @@ export class AiService {
   }
 
   private streamHeaders(): Record<string, string> {
-    const headers: Record<string, string> = {
+    return {
       'Content-Type': 'application/json',
-      Accept: 'text/event-stream'
+      Accept: 'text/event-stream',
+      'Accept-Language': this.language.lang()
     };
-
-    if (typeof localStorage !== 'undefined') {
-      headers['Accept-Language'] = localStorage.getItem('lang') === 'en' ? 'en' : 'tr';
-    }
-
-    return headers;
   }
 
   /** Extracts the user-facing message from an error body returned before the stream starts. */

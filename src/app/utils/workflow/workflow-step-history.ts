@@ -1,5 +1,6 @@
 import { WorkflowEvent, WorkflowGraph, WorkflowInstance, WorkflowStep, WorkflowTask } from '../../models/workflow.model';
 import { OverlayNodeState, WorkflowOverlay } from './workflow-overlay';
+import { dataOf } from './workflow-runtime.overlay';
 
 /** A closed task: who decided what, and when. */
 export interface StepDecisionEntry {
@@ -51,16 +52,6 @@ export interface StepHistory {
 /** Just what the step history needs (the full instance DTO also fits). */
 export type StepHistoryInstance =
   Pick<WorkflowInstance, 'status' | 'timeline' | 'tasks' | 'completedAt' | 'errorMessage'>;
-
-function dataOf(event: WorkflowEvent): Record<string, unknown> {
-  if (!event.dataJson) return {};
-  try {
-    const parsed: unknown = JSON.parse(event.dataJson);
-    return parsed && typeof parsed === 'object' ? parsed as Record<string, unknown> : {};
-  } catch {
-    return {};
-  }
-}
 
 function branchName(step: WorkflowStep, branchKey: string | null | undefined): string | null {
   if (!branchKey) return null;

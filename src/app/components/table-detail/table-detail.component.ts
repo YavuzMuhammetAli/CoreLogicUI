@@ -304,8 +304,6 @@ export class TableDetailComponent implements OnDestroy, HasUnsavedChanges {
     { value: 'file',   label: 'File' }
   ];
 
-  /** Types for which the numeric rule fields (Min/Max) are shown. */
-  private readonly numericTypes = new Set(['int', 'long', 'short', 'byte', 'decimal', 'double', 'float']);
 
   // ─── Data type / rule guide ─────────────────────────────────────────────────
 
@@ -688,7 +686,7 @@ export class TableDetailComponent implements OnDestroy, HasUnsavedChanges {
 
   /** Whether a column's numeric Min/Max rule fields are shown. */
   isNumericType(dataType: string): boolean {
-    return this.numericTypes.has(dataType);
+    return NUMERIC_COLUMN_TYPES.has(dataType);
   }
 
   /** Returns the label to show to the user for a type value. */

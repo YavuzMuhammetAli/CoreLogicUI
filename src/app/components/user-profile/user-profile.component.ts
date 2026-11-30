@@ -5,9 +5,9 @@ import { NotificationService } from '../../services/notification.service';
 import { UserProfileService } from '../../services/user-profile.service';
 import { LanguageService } from '../../services/language.service';
 import { UserProfile } from '../../models/userProfile';
-import { environment } from '../../../environments/environment';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { markDirty } from '../../utils/change-detection';
+import { formatDate as localeDate } from '../../utils/locale-format';
 import { userInitials } from '../../utils/user-initials';
 import { IconComponent } from '../shared/icon/icon.component';
 
@@ -85,7 +85,7 @@ export class UserProfileComponent implements OnInit {
       next: res => {
         if (res.success && res.data) {
           this.profile.set(res.data);
-          this.photoPreview.set(this.resolvePhotoUrl(res.data.photoUrl));
+          this.photoPreview.set(this.profileSvc.resolvePhotoUrl(res.data.photoUrl));
           this.patchInfoForm(res.data);
         } else {
           this.loadError.set(res.message || this.languageService.t('profile.loadFailed'));
@@ -136,14 +136,14 @@ export class UserProfileComponent implements OnInit {
           const p = this.profile();
           if (p) {
             this.applyProfile({ ...p, photoUrl: res.data });
-            this.photoPreview.set(this.resolvePhotoUrl(res.data));
+            this.photoPreview.set(this.profileSvc.resolvePhotoUrl(res.data));
           }
           this.notif.success(this.languageService.t('profile.photoUpdated'));
         } else {
           this.notif.warn(res.message || this.languageService.t('profile.photoUploadFailed'));
           // Revert the preview
           const p = this.profile();
-          this.photoPreview.set(this.resolvePhotoUrl(p?.photoUrl ?? null));
+          this.photoPreview.set(this.profileSvc.resolvePhotoUrl(p?.photoUrl ?? null));
         }
         input.value = '';
       },
@@ -151,7 +151,7 @@ export class UserProfileComponent implements OnInit {
         this.photoUploading.set(false);
         this.notif.warn(this.languageService.t('profile.photoUploadFailedRetry'));
         const p = this.profile();
-        this.photoPreview.set(this.resolvePhotoUrl(p?.photoUrl ?? null));
+        this.photoPreview.set(this.profileSvc.resolvePhotoUrl(p?.photoUrl ?? null));
         input.value = '';
       }
     });
@@ -253,13 +253,6 @@ export class UserProfileComponent implements OnInit {
 
   /* ──────────────── Helpers ──────────────── */
 
-  /** Converts a relative PhotoUrl to a full URL. */
-  resolvePhotoUrl(url: string | null | undefined): string | null {
-    if (!url) return null;
-    if (url.startsWith('http')) return url;
-    return `${environment.apiBaseUrl}${url}`;
-  }
-
   /** Initials of the first and last name in the profile (same rule as the topbar) */
   get initials(): string {
     const p = this.profile();
@@ -275,15 +268,8 @@ export class UserProfileComponent implements OnInit {
     this.profileSvc.setCurrent(p);
   }
 
-  /** Converts a date string to a readable format */
+  /** Date in the active UI language. */
   formatDate(iso: string | null | undefined): string {
-    if (!iso) return '—';
-    try {
-      return new Date(iso).toLocaleDateString('tr-TR', {
-        day: '2-digit', month: 'long', year: 'numeric'
-      });
-    } catch {
-      return iso;
-    }
+    return iso ? localeDate(new Date(iso), this.languageService.lang()) : '—';
   }
 }

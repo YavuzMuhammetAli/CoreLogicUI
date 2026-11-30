@@ -11,6 +11,7 @@ import { formatNumber } from '../../utils/locale-format';
 import { downloadBlob } from '../../utils/download';
 import { aggregateAlias } from '../../utils/report-column-label';
 import { IconComponent } from '../shared/icon/icon.component';
+import { PagerComponent } from '../shared/pager/pager.component';
 
 export interface KpiCard {
   label: string;
@@ -19,7 +20,7 @@ export interface KpiCard {
 
 @Component({
     selector: 'app-report-viewer',
-    imports: [RouterLink, AppChartComponent, NgTemplateOutlet, TranslatePipe, IconComponent],
+    imports: [RouterLink, AppChartComponent, NgTemplateOutlet, TranslatePipe, IconComponent, PagerComponent],
     templateUrl: './report-viewer.component.html',
     styleUrls: ['./report-viewer.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -149,9 +150,7 @@ export class ReportViewerComponent implements OnInit {
   }
 
   goToPage(page: number): void {
-    const target = Math.min(Math.max(1, page), this.totalPages());
-    if (target === this.pageIndex()) return;
-    this.pageIndex.set(target);
+    this.pageIndex.set(page);
     this.loadData();
   }
 
@@ -161,32 +160,19 @@ export class ReportViewerComponent implements OnInit {
     this.loadData();
   }
 
-  exportExcel(): void {
+  export(kind: 'excel' | 'pdf'): void {
     this.exportError.set(null);
-    this.exporting.set('excel');
-    this.reportService.exportExcel(this.id).subscribe({
+    this.exporting.set(kind);
+    const file$ = kind === 'excel' ? this.reportService.exportExcel(this.id) : this.reportService.exportPdf(this.id);
+    file$.subscribe({
       next: blob => {
         this.exporting.set(null);
-        downloadBlob(blob, `rapor-${this.id}.xlsx`);
+        downloadBlob(blob, `rapor-${this.id}.${kind === 'excel' ? 'xlsx' : 'pdf'}`);
       },
       error: () => {
         this.exporting.set(null);
-        this.exportError.set(this.languageService.t('report.viewer.excelExportFailed'));
-      }
-    });
-  }
-
-  exportPdf(): void {
-    this.exportError.set(null);
-    this.exporting.set('pdf');
-    this.reportService.exportPdf(this.id).subscribe({
-      next: blob => {
-        this.exporting.set(null);
-        downloadBlob(blob, `rapor-${this.id}.pdf`);
-      },
-      error: () => {
-        this.exporting.set(null);
-        this.exportError.set(this.languageService.t('report.viewer.pdfExportFailed'));
+        this.exportError.set(this.languageService.t(kind === 'excel'
+          ? 'report.viewer.excelExportFailed' : 'report.viewer.pdfExportFailed'));
       }
     });
   }

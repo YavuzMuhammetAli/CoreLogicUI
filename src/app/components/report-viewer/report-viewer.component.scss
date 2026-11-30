@@ -52,34 +52,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Table report pagination — count on the left, page-size selector and navigation buttons on the right;
-   thanks to .cluster it wraps onto the next line on narrow screens. */
-.table-pager {
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--border-soft);
-  background: var(--surface-warm);
-}
-
-.pager-info {
-  flex: 1 1 auto;
-  font-size: var(--text-sm);
-  color: var(--muted);
-}
-
-.pager-size {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--fg-2);
-
-  select {
-    width: auto;
-    min-height: 32px;
-  }
-}
-
-// Phones: tighter spacing between panels and tiles; the pager's count gets its own line above the controls.
+// Phones: tighter spacing between panels and tiles.
 @media (max-width: 640px) {
   .panel + .panel,
   .kpi-strip + .panel {
@@ -88,13 +61,5 @@
 
   .kpi-strip {
     gap: var(--space-3);
-  }
-
-  .table-pager {
-    padding: var(--space-3);
-  }
-
-  .pager-info {
-    flex-basis: 100%;
   }
 }

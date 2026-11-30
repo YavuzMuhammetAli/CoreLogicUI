@@ -43,6 +43,7 @@ import { DesignSettings, DesignSettingsDialogComponent } from '../shared/design-
 import { roleNames } from '../shared/role-picker/role-picker.component';
 import { SidebarNavComponent } from '../layout/sidebar-nav/sidebar-nav.component';
 import { IssuePanelItem, IssuesPanelComponent } from '../shared/issues-panel/issues-panel.component';
+import { LeaveConfirmation } from '../../utils/leave-confirmation';
 
 /** A row drawn in the tree: folder header, link, or the drop zone at the end of a folder. */
 type TreeRow =
@@ -139,8 +140,7 @@ export class NavDesignerComponent implements HasUnsavedChanges {
   readonly metaEnabled = signal(true);
   readonly iconPickerFor = signal<string | null>(null);
   readonly confirmDiscard = signal(false);
-  readonly confirmLeave = signal(false);
-  private resolveLeave: ((leave: boolean) => void) | null = null;
+  readonly leave = new LeaveConfirmation();
 
   // ─── Derived ───────────────────────────────────────────────────────────────
 
@@ -697,7 +697,7 @@ export class NavDesignerComponent implements HasUnsavedChanges {
 
   @HostListener('document:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
-    if (this.loading() || this.settingsOpen() || this.confirmDiscard() || this.confirmLeave() || this.iconPickerFor()) return;
+    if (this.loading() || this.settingsOpen() || this.confirmDiscard() || this.leave.open() || this.iconPickerFor()) return;
     const command = screenCommandFor(event);
     if (!command) return;
     if (isTypingTarget(event.target) && command !== 'save') return;
@@ -722,15 +722,7 @@ export class NavDesignerComponent implements HasUnsavedChanges {
   // ─── Leaving ───────────────────────────────────────────────────────────────
 
   canLeave(): boolean | Promise<boolean> {
-    if (!this.store.dirty()) return true;
-    this.confirmLeave.set(true);
-    return new Promise<boolean>(resolve => { this.resolveLeave = resolve; });
-  }
-
-  answerLeave(leave: boolean): void {
-    this.confirmLeave.set(false);
-    this.resolveLeave?.(leave);
-    this.resolveLeave = null;
+    return this.leave.ask(this.store.dirty());
   }
 
   @HostListener('window:beforeunload', ['$event'])

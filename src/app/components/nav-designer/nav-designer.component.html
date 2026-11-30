@@ -356,9 +356,9 @@
   (cancelled)="confirmDiscard.set(false)" />
 
 <app-confirm-dialog
-  [open]="confirmLeave()"
+  [open]="leave.open()"
   [title]="'screen.designer.leaveTitle' | t"
   [message]="'screen.designer.leaveMessage' | t"
   [confirmLabel]="'screen.designer.leaveConfirm' | t"
-  (confirmed)="answerLeave(true)"
-  (cancelled)="answerLeave(false)" />
+  (confirmed)="leave.answer(true)"
+  (cancelled)="leave.answer(false)" />
