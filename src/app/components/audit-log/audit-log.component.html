@@ -99,7 +99,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (row of pagedRows(); track row.id) {
+          @for (row of rows(); track row.id) {
             <tr>
               <td>{{ row.timestamp | date:'dd.MM.yyyy HH:mm:ss' }}</td>
               <td>{{ row.entityName }}</td>

@@ -46,11 +46,6 @@ export class WorkflowTaskService {
       `${this.baseUrl}/get`, { params: new HttpParams().set('id', id) });
   }
 
-  forInstance(instanceId: number): Observable<ListResponseModel<WorkflowTask>> {
-    return this.http.get<ListResponseModel<WorkflowTask>>(
-      `${this.baseUrl}/forInstance`, { params: new HttpParams().set('instanceId', instanceId) });
-  }
-
   /** Approves or rejects the task and advances the workflow. */
   complete(request: CompleteTaskRequest): Observable<ResponseModel> {
     return this.http.post<ResponseModel>(`${this.baseUrl}/complete`, request);
@@ -127,13 +122,6 @@ export class WorkflowInstanceService {
     return this.http.get<PagedResponseModel<WorkflowInstance>>(`${this.baseUrl}/list`, { params });
   }
 
-  list(status?: string): Observable<ListResponseModel<WorkflowInstance>> {
-    let params = new HttpParams();
-    if (status) params = params.set('status', status);
-    return this.http.get<ListResponseModel<WorkflowInstance>>(`${this.baseUrl}/list`, { params });
-  }
-
-  /** Data source of the "Süreç" (Instance) panel in record detail. */
   /** `latestOnly`: only the newest instance, without the event history (the record header only uses the ID). */
   forEntity(entityType: string, entityId: number, latestOnly = false): Observable<ListResponseModel<WorkflowInstance>> {
     let params = new HttpParams().set('entityType', entityType).set('entityId', entityId);

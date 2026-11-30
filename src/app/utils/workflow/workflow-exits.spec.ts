@@ -1,5 +1,5 @@
 import { WorkflowStep } from '../../models/workflow.model';
-import { caseKeyOf, casePort, exitForKind, exitsOf, mapRefs, sameKey, setExit } from './workflow-exits';
+import { caseKeyOf, casePort, exitsOf, mapRefs, sameKey, setExit } from './workflow-exits';
 
 const approval: WorkflowStep = {
   key: 'mudur', type: 'approval', name: 'Müdür', onApprove: 'finans', onReject: ''
@@ -40,11 +40,6 @@ describe('workflow-exits', () => {
     };
     expect(exitsOf(step)[1].enabled).toBeFalse();
     expect(exitsOf(parallel)[1].enabled).toBeTrue();
-  });
-
-  it('a canvas port kind resolves to the step\'s actual exit', () => {
-    expect(exitForKind(approval, 'reject')?.port).toBe('reject');
-    expect(exitForKind(parallel, 'approve')?.port).toBe('complete');
   });
 
   it('setExit writes only a port belonging to the step and returns a copy', () => {

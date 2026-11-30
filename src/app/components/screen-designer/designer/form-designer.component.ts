@@ -186,10 +186,6 @@ export class FormDesignerComponent {
     return this.selection() === id;
   }
 
-  tabTitle(index: number): string {
-    return this.doc().tabs[index]?.title ?? '';
-  }
-
   /** Whether the item has its own issue (deleted column, display type unsuitable for the type …) — red frame. */
   hasIssue(item: FormItem): boolean {
     return this.issues().some(i => i.severity === 'error'
@@ -492,6 +488,4 @@ export class FormDesignerComponent {
     if (scroller) scroller.scrollBy(0, delta);
     else window.scrollBy(0, delta);
   }
-
-  trackItem = (_: number, item: FormItem) => item.id;
 }

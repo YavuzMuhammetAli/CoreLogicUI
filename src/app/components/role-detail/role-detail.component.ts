@@ -447,12 +447,6 @@ export class RoleDetailComponent implements OnInit, HasUnsavedChanges {
     this.modelPageIndex.set(1);
   }
 
-  /** Changes the model list page */
-  goToModelPage(page: number): void {
-    if (page < 1 || page > this.modelTotalPages()) return;
-    this.modelPageIndex.set(page);
-  }
-
   /** Opens the permission detail panel when a model row is clicked */
   selectModelPerm(row: RolePermissionRow): void {
     this.permMsg.set('');

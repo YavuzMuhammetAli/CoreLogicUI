@@ -48,8 +48,3 @@ export function setColumnWidth(doc: ListLayout, column: string, width: number | 
   columns[index] = entry;
   return { ...doc, columns };
 }
-
-/** Removes a column not in the schema from the list. */
-export function removeListColumn(doc: ListLayout, column: string): ListLayout {
-  return hideListColumn(doc, column);
-}

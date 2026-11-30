@@ -43,25 +43,11 @@ export class NotificationService {
     this.show({ type: 'success', message });
   }
 
-  danger(message: string): void {
-    this.show({ type: 'danger', message });
-  }
-
-  info(message: string): void {
-    this.show({ type: 'info', message });
-  }
-
   dismiss(id: number): void {
     const timer = this._timers.get(id);
     if (timer !== undefined) clearTimeout(timer);
     this._timers.delete(id);
     this._items.update(items => items.filter(n => n.id !== id));
-  }
-
-  clear(): void {
-    for (const timer of this._timers.values()) clearTimeout(timer);
-    this._timers.clear();
-    this._items.set([]);
   }
 
   private show(notification: Notification): void {

@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, shareReplay, tap } from 'rxjs';
+import { Observable } from 'rxjs';
 import { ResponseModel } from '../models/responseModel';
 import { ListResponseModel } from '../models/responseModelList';
 import { DataResponseModel } from '../models/dataResponseModel';
@@ -30,8 +30,7 @@ export class WorkflowService {
    * do not block saving (the message reports the issue count), they only block publishing.
    */
   define(workflow: Partial<WorkflowDefinition>): Observable<DataResponseModel<number>> {
-    return this.http.post<DataResponseModel<number>>(`${this.baseUrl}/define`, workflow)
-      .pipe(tap(() => this.invalidateListCache()));
+    return this.http.post<DataResponseModel<number>>(`${this.baseUrl}/define`, workflow);
   }
 
   /**
@@ -40,8 +39,7 @@ export class WorkflowService {
    * If the stamp is stale the server returns a conflict error.
    */
   update(workflow: Partial<WorkflowDefinition>): Observable<DataResponseModel<string>> {
-    return this.http.post<DataResponseModel<string>>(`${this.baseUrl}/update`, workflow)
-      .pipe(tap(() => this.invalidateListCache()));
+    return this.http.post<DataResponseModel<string>>(`${this.baseUrl}/update`, workflow);
   }
 
   /**
@@ -51,30 +49,11 @@ export class WorkflowService {
    */
   newVersion(id: number): Observable<DataResponseModel<number>> {
     return this.http.post<DataResponseModel<number>>(
-      `${this.baseUrl}/new-version`, null, { params: new HttpParams().set('id', id) })
-      .pipe(tap(() => this.invalidateListCache()));
+      `${this.baseUrl}/new-version`, null, { params: new HttpParams().set('id', id) });
   }
 
   list(): Observable<ListResponseModel<WorkflowDefinition>> {
     return this.http.get<ListResponseModel<WorkflowDefinition>>(`${this.baseUrl}/list`);
-  }
-
-  /**
-   * Cached version of the list() result — the "Süreci Başlat" (Start instance) menu in record detail
-   * fetched all definitions to resolve workflow names, and this was repeated on
-   * every navigation (same pattern as report.service.ts).
-   */
-  listCached(): Observable<ListResponseModel<WorkflowDefinition>> {
-    if (!this.listCache$) {
-      this.listCache$ = this.list().pipe(shareReplay({ bufferSize: 1, refCount: false }));
-    }
-    return this.listCache$;
-  }
-
-  private listCache$?: Observable<ListResponseModel<WorkflowDefinition>>;
-
-  private invalidateListCache(): void {
-    this.listCache$ = undefined;
   }
 
   get(id: number): Observable<DataResponseModel<WorkflowDefinition>> {
@@ -109,8 +88,7 @@ export class WorkflowService {
   /** Stops / resumes the published workflow — does not open a new version, open instances continue. */
   setEnabled(id: number, enabled: boolean): Observable<ResponseModel> {
     return this.http.post<ResponseModel>(
-      `${this.baseUrl}/setEnabled`, null, { params: new HttpParams().set('id', id).set('enabled', enabled) })
-      .pipe(tap(() => this.invalidateListCache()));
+      `${this.baseUrl}/setEnabled`, null, { params: new HttpParams().set('id', id).set('enabled', enabled) });
   }
 
   /** Plan quota: definition count and runs in this period. */
@@ -125,14 +103,12 @@ export class WorkflowService {
 
   publish(id: number): Observable<ResponseModel> {
     return this.http.post<ResponseModel>(
-      `${this.baseUrl}/publish`, null, { params: new HttpParams().set('id', id) })
-      .pipe(tap(() => this.invalidateListCache()));
+      `${this.baseUrl}/publish`, null, { params: new HttpParams().set('id', id) });
   }
 
   delete(id: number): Observable<ResponseModel> {
     return this.http.post<ResponseModel>(
-      `${this.baseUrl}/delete`, null, { params: new HttpParams().set('id', id) })
-      .pipe(tap(() => this.invalidateListCache()));
+      `${this.baseUrl}/delete`, null, { params: new HttpParams().set('id', id) });
   }
 
   listDeleted(): Observable<ListResponseModel<WorkflowDefinition>> {
@@ -141,7 +117,6 @@ export class WorkflowService {
 
   restore(id: number): Observable<ResponseModel> {
     return this.http.post<ResponseModel>(
-      `${this.baseUrl}/restore`, null, { params: new HttpParams().set('id', id) })
-      .pipe(tap(() => this.invalidateListCache()));
+      `${this.baseUrl}/restore`, null, { params: new HttpParams().set('id', id) });
   }
 }

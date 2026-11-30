@@ -335,7 +335,7 @@
                     <span class="eyebrow">{{ 'role.detail.modelRangeLabel' | t:{ start: modelRangeStart(), end: modelRangeEnd(), total: filteredPermRows().length } }}</span>
 
                     <app-pager [page]="modelPageIndex()" [totalPages]="modelTotalPages()" [ariaLabel]="'role.detail.paginationAriaLabel' | t"
-                               (pageChange)="goToModelPage($event)" />
+                               (pageChange)="modelPageIndex.set($event)" />
                   </div>
                 }
               }

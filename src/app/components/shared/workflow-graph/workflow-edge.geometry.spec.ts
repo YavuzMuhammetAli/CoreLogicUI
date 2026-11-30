@@ -1,7 +1,7 @@
 import {
   BRANCH_LINE_HEIGHT, FORWARD_MIN_GAP, NODE_HEIGHT, NODE_WIDTH,
   backEdgeGeometry, cubicPointAt, distanceToEdge, edgeGeometry, isForward, nodeSize,
-  portPositions, routeEdges, routeOrthogonal, roundedPolyline, selfLoopGeometry, simplifyPolyline
+  portPositions, routeEdges, routeOrthogonal, roundedPolyline, simplifyPolyline
 } from './workflow-edge.geometry';
 import { WorkflowStep } from '../../../models/workflow.model';
 
@@ -89,16 +89,6 @@ describe('edgeGeometry', () => {
     expect(orthogonal.p1).toEqual(bezier.p1);
     expect(orthogonal.p2).toEqual(bezier.p2);
     expect(orthogonal.p3).toEqual(bezier.p3);
-  });
-});
-
-describe('selfLoopGeometry', () => {
-  it('leaves from the node\'s right and enters on its right', () => {
-    const geometry = selfLoopGeometry(SOURCE);
-
-    expect(geometry.p0.x).toBe(SOURCE.x + SOURCE.width);
-    expect(geometry.p3.x).toBe(SOURCE.x + SOURCE.width);
-    expect(geometry.maxX).toBeGreaterThan(SOURCE.x + SOURCE.width);
   });
 });
 

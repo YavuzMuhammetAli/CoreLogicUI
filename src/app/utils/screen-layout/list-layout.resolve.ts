@@ -39,8 +39,3 @@ export function resolveListColumns(
     .filter(c => !visible || visible.has(c.columnName))
     .map(column => ({ column, width: null }));
 }
-
-/** Total width of the table in fixed layout (auto columns count with the default width). */
-export function totalListWidth(resolved: readonly ResolvedListColumn[], autoWidth: number, extra: number): number {
-  return resolved.reduce((sum, c) => sum + (c.width ?? autoWidth), extra);
-}

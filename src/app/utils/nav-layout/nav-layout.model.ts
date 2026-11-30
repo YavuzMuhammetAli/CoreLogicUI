@@ -6,8 +6,6 @@
  * `nav-layout.validate.ts` (shared vectors: `nav-layout.vectors.json`).
  */
 
-export const NAV_SCHEMA_VERSION = 1;
-
 /** App pages that can be put in the menu. */
 export type NavPage = 'tasks' | 'reports' | 'dashboards' | 'profile';
 export const NAV_PAGES: readonly NavPage[] = ['tasks', 'reports', 'dashboards', 'profile'];
@@ -54,7 +52,6 @@ export interface NavUrlLink {
 }
 
 export type NavLink = NavModelLink | NavDashboardLink | NavReportLink | NavPageLink | NavUrlLink;
-export type NavLinkKind = NavLink['kind'];
 
 export interface NavFolder {
   readonly kind: 'folder';

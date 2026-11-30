@@ -220,17 +220,12 @@ export class PublishedModelService {
     typeName: string,
     page: number,
     pageSize: number,
-    parentColumn?: string,
-    parentId?: number,
     query?: ListQueryParams
   ): Observable<PagedResponseModel<Record<string, unknown>>> {
     let params = new HttpParams()
       .set('typeName', typeName)
       .set('page', page)
       .set('pageSize', pageSize);
-    if (parentColumn && parentId != null) {
-      params = params.set('parentColumn', parentColumn).set('parentId', parentId);
-    }
     if (query?.search) params = params.set('search', query.search);
     if (query?.sortBy) params = params.set('sortBy', query.sortBy).set('sortDir', query.sortDir ?? 'asc');
     if (query?.filters?.length) params = params.set('filters', JSON.stringify(query.filters));

@@ -139,34 +139,6 @@ export function edgeGeometry(
 }
 
 /**
- * Self-loop edge. Leaves from the node's right and enters on its right; a straight line
- * would be invisible.
- */
-export function selfLoopGeometry(node: EdgeBox): EdgeGeometry {
-  const x = node.x + node.width;
-  const yTop = node.y + node.height * 0.3;
-  const yBottom = node.y + node.height * 0.7;
-  const bulge = 44;
-
-  const p0: Point = { x, y: yBottom };
-  const p1: Point = { x: x + bulge, y: yBottom };
-  const p2: Point = { x: x + bulge, y: yTop };
-  const p3: Point = { x, y: yTop };
-
-  return {
-    path: `M ${p0.x} ${p0.y} C ${p1.x} ${p1.y}, ${p2.x} ${p2.y}, ${p3.x} ${p3.y}`,
-    labelX: x + bulge,
-    labelY: (yTop + yBottom) / 2,
-    minX: x,
-    minY: yTop,
-    maxX: x + bulge,
-    maxY: yBottom,
-    p0, p1, p2, p3,
-    style: 'bezier'
-  };
-}
-
-/**
  * Returning (rework) edge: the target is not below the source.
  *
  * A curve leaving from the bottom and going down to a target above would pass THROUGH the boxes in between.

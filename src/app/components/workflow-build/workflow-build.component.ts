@@ -394,7 +394,6 @@ export class WorkflowBuildComponent implements OnInit, HasUnsavedChanges {
     ).subscribe(res => {
       this.validating.set(false);
       if (res?.success && res.data) this.issues.set(res.data.issues ?? []);
-      this.cdr.markForCheck();
     });
   }
 
@@ -804,8 +803,6 @@ export class WorkflowBuildComponent implements OnInit, HasUnsavedChanges {
     this.onModelChange();
   }
 
-  // ── Submission ──────────────────────────────────────────────────────────────
-
   // ── Simulation ────────────────────────────────────────────────────────────
 
   openSimulation(): void {
@@ -1067,11 +1064,6 @@ export class WorkflowBuildComponent implements OnInit, HasUnsavedChanges {
     this.store.dispatch('', clearPositions);
   }
 
-  /**
-   * A connection drawn on the canvas is written to the step's exit. The canvas reports the port kind
-   * (positive/negative); the step's real exit (approve/reject or
-   * complete/any-reject) is resolved from the type catalogue.
-   */
   /** Connection drawn from a port — the port identity comes from the canvas (each condition case is a separate port). */
   onEdgeCreated(event: { from: string; to: string; exitPort: ExitPort }): void {
     this.store.dispatch('', doc => connect(doc, event.from, event.exitPort, event.to));

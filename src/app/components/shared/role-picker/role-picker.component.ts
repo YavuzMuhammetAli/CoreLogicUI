@@ -23,7 +23,7 @@ import { IconComponent } from '../icon/icon.component';
       <div class="role-chips" role="group" [attr.aria-label]="label() || ('design.roles.label' | t)">
         @for (role of roles(); track role.id) {
           <button type="button" class="role-chip" [attr.aria-pressed]="isSelected(role.id)"
-                  [disabled]="disabled()" (click)="toggle(role.id)">
+                  (click)="toggle(role.id)">
             @if (isSelected(role.id)) { <app-icon name="check" size="14" /> }
             {{ role.name }}
           </button>
@@ -43,17 +43,15 @@ import { IconComponent } from '../icon/icon.component';
       background: var(--surface); color: var(--fg-2); font: inherit; font-size: var(--text-sm);
       cursor: pointer;
     }
-    .role-chip:hover:not(:disabled) { border-color: var(--accent); }
+    .role-chip:hover { border-color: var(--accent); }
     .role-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
     .role-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .role-chip:disabled { opacity: .6; cursor: default; }
   `],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RolePickerComponent {
   roles = input<readonly Role[]>([]);
   selected = input<readonly number[]>([]);
-  disabled = input(false);
   /** Accessible name of the group ("Roller" (Roles) if empty). */
   label = input('');
 

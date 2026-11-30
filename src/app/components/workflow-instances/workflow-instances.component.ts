@@ -125,7 +125,6 @@ export class WorkflowInstancesComponent implements OnInit {
   }
 
   goToPage(page: number): void {
-    if (page < 1 || page > this.totalPages() || page === this.pageIndex()) return;
     this.pageIndex.set(page);
     this.load();
   }

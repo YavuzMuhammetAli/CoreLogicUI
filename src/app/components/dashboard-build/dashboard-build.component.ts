@@ -79,7 +79,6 @@ export class DashboardBuildComponent implements OnInit, HasUnsavedChanges {
   @ViewChild('canvas') private canvasRef?: ElementRef<HTMLElement>;
 
   readonly chartTypes = CHART_TYPE_META;
-  readonly gridCols = GRID_COLS;
 
   reports: ReportDefinition[] = [];
   readonly widgets = signal<EditableWidget[]>([]);

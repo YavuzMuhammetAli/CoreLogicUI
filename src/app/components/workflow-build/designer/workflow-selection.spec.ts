@@ -2,7 +2,6 @@ import { WorkflowStep } from '../../../models/workflow.model';
 import { WorkflowDesignDoc, emptyDoc } from './workflow-design.doc';
 import {
   EMPTY_SELECTION,
-  clickNode,
   isNodeSelected,
   pruneSelection,
   selectEdge,
@@ -31,29 +30,6 @@ describe('workflow-selection', () => {
     const selection = selectEdge({ from: 'a', port: 'approve' });
     expect(selection.nodes).toEqual([]);
     expect(selection.edge).toEqual({ from: 'a', port: 'approve' });
-  });
-
-  describe('clickNode', () => {
-    it('a plain click selects only that node', () => {
-      expect(clickNode(selectNodes(['a', 'b']), 'c', false).nodes).toEqual(['c']);
-    });
-
-    it('a plain click on an already selected node keeps the multi-selection (drag together)', () => {
-      const selection = selectNodes(['a', 'b']);
-      expect(clickNode(selection, 'b', false)).toBe(selection);
-    });
-
-    it('a modifier click adds or removes the node', () => {
-      const added = clickNode(selectNodes(['a']), 'b', true);
-      expect(added.nodes).toEqual(['a', 'b']);
-      expect(clickNode(added, 'A', true).nodes).toEqual(['b']);
-    });
-
-    it('clicking a node while an edge is selected drops the edge', () => {
-      const selection = clickNode(selectEdge({ from: 'a', port: 'reject' }), 'b', true);
-      expect(selection.edge).toBeNull();
-      expect(selection.nodes).toEqual(['b']);
-    });
   });
 
   describe('pruneSelection', () => {

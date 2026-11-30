@@ -21,7 +21,7 @@ describe('NotificationService', () => {
 
   it('drops the oldest beyond the limit', () => {
     const service = new NotificationService();
-    ['a', 'b', 'c', 'd'].forEach(m => service.info(m));
+    ['a', 'b', 'c', 'd'].forEach(m => service.warn(m));
 
     expect(service.items().map(n => n.message)).toEqual(['b', 'c', 'd']);
   });

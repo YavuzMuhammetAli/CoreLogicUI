@@ -6,7 +6,6 @@ import { WorkflowDefinition, WorkflowUsage } from '../../models/workflow.model';
 import { freeCode, parsePackage } from '../../utils/workflow/workflow-package';
 import { LanguageService } from '../../services/language.service';
 import { NotificationService } from '../../services/notification.service';
-import { PermissionService } from '../../services/permission.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { ModelLabelPipe } from '../../pipes/model-label.pipe';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
@@ -33,7 +32,6 @@ export class WorkflowListComponent implements OnInit {
   private readonly workflowService = inject(WorkflowService);
   private readonly languageService = inject(LanguageService);
   private readonly notification = inject(NotificationService);
-  private readonly permissionService = inject(PermissionService);
   private readonly router = inject(Router);
 
   workflows: WorkflowDefinition[] = [];
@@ -49,10 +47,6 @@ export class WorkflowListComponent implements OnInit {
   /** Plan quota — the strip isn't shown if it can't be read. */
   usage: WorkflowUsage | null = null;
   importing = false;
-
-  get isAdmin(): boolean {
-    return this.permissionService.isAdmin();
-  }
 
   ngOnInit(): void {
     this.load();

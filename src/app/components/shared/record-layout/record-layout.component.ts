@@ -75,8 +75,6 @@ export class RecordLayoutComponent {
   readonly autoValues = input<AutoValueFormBinding | null>(null);
   /** Designer link in the admin's "design is out of date" warning; null → no warning. */
   readonly designLink = input<string[] | null>(null);
-  /** Fix the tier instead of measuring it (the designer's preview selector). */
-  readonly forceTier = input<WidthTier | null>(null);
 
   /**
    * Columns that are invalid yet hidden in the design — made visible on Save
@@ -93,7 +91,7 @@ export class RecordLayoutComponent {
   });
 
   private readonly measuredTier = signal<WidthTier>('wide');
-  readonly tier = computed<WidthTier>(() => this.forceTier() ?? this.measuredTier());
+  readonly tier = this.measuredTier.asReadonly();
 
   private readonly activeTab = signal<string | null>(null);
   readonly currentTabId = computed(() => {

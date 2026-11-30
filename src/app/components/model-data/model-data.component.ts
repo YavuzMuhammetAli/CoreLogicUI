@@ -317,7 +317,7 @@ export class ModelDataComponent implements OnInit {
     this.loadError = null;
     const request = ++this.rowsRequest;
 
-    this.publishedModel.getAllPaged(this.typeName, this.pageIndex, this.pageSize, undefined, undefined, {
+    this.publishedModel.getAllPaged(this.typeName, this.pageIndex, this.pageSize, {
       search: this.searchTerm.trim(),
       sortBy: this.sort?.column,
       sortDir: this.sort?.direction,
@@ -458,7 +458,6 @@ export class ModelDataComponent implements OnInit {
 
 
   goToPage(p: number): void {
-    if (p < 1 || p > this.totalPages || p === this.pageIndex) return;
     this.pageIndex = p;
     this.clearSelection();     // the selection is not carried across pages
     this.loadRows();

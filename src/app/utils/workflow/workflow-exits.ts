@@ -102,11 +102,6 @@ export function exitsOf(step: WorkflowStep): WorkflowExit[] {
   }
 }
 
-/** Resolves a canvas port kind (positive/negative) to the step's first matching exit. */
-export function exitForKind(step: WorkflowStep, kind: ExitKind): WorkflowExit | undefined {
-  return exitsOf(step).find(exit => exit.kind === kind);
-}
-
 /** Writes the exit's target; returns a COPY of the step. A port not belonging to the step is ignored. */
 export function setExit(step: WorkflowStep, port: ExitPort, target: string | null): WorkflowStep {
   const value = target || null;

@@ -31,22 +31,6 @@ export function isNodeSelected(selection: DesignSelection, key: string): boolean
 }
 
 /**
- * Effect of a node click on the selection.
- * - With a modifier (Shift/Ctrl): the node is added to or removed from the selection.
- * - Without a modifier: if the node is already selected the selection is KEPT (to drag
- *   several nodes together), otherwise only that node is selected.
- */
-export function clickNode(selection: DesignSelection, key: string, additive: boolean): DesignSelection {
-  if (additive) {
-    return isNodeSelected(selection, key)
-      ? selectNodes(selection.nodes.filter(k => !sameKey(k, key)))
-      : selectNodes([...selection.nodes, key]);
-  }
-
-  return isNodeSelected(selection, key) ? selection : selectNodes([key]);
-}
-
-/**
  * Drops keys no longer in the document from the selection (after delete, undo).
  * Returns the SAME object when nothing changes.
  */

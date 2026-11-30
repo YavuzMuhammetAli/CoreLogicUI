@@ -197,8 +197,7 @@ export class UserDetailComponent implements HasUnsavedChanges {
             return;
           }
           this.leave.skipNext();
-          this.leave.skipNext();
-        this.router.navigate(['/users']);
+          this.router.navigate(['/users']);
         },
         error: err => { this.saving.set(false); this.showError(this.extract(err)); }
       });

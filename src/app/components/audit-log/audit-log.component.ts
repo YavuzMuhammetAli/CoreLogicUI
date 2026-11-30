@@ -47,7 +47,6 @@ export class AuditLogComponent implements OnInit {
   totalPages = computed(() => Math.ceil(this.total() / this.pageSize()) || 1);
 
   /** The server already returns the page — no slicing on the client. */
-  pagedRows = computed(() => this.rows());
 
   pageRangeStart = computed(() => this.total() === 0 ? 0 : (this.pageIndex() - 1) * this.pageSize() + 1);
   pageRangeEnd = computed(() => Math.min(this.pageIndex() * this.pageSize(), this.total()));
@@ -105,7 +104,6 @@ export class AuditLogComponent implements OnInit {
   }
 
   goToPage(p: number): void {
-    if (p < 1 || p > this.totalPages() || p === this.pageIndex()) return;
     this.pageIndex.set(p);
     this.fetch();   // pagination is server-side — a new page must be requested
   }
